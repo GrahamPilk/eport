@@ -2,6 +2,7 @@
 title: "Putting a website on a fleet of NFC cards"
 description: "Notes on NDEF records, short URLs and making the first tap feel instant."
 date: 2026-11-20
+draft: true
 tags: ["nfc", "hardware", "performance"]
 ---
 

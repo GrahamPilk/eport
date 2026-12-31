@@ -11,6 +11,7 @@
 //   POST /api/preview              Markdown → HTML (same renderer as the site)
 //   POST /api/uploads?name=x.jpg   image upload (EXIF stripped; &dither=1 for 1-bit)
 //   POST /api/rebuild              GET /api/health
+//   POST /api/intake               the project form (public; see intake.mjs)
 //   POST /api/github               GitHub push webhook → git pull + rebuild (HMAC verified)
 //
 // Auth: browser session cookie (+ CSRF header), or "Authorization: Bearer $PUBLISH_TOKEN".
@@ -23,6 +24,7 @@ import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import * as auth from './auth.mjs';
+import { createIntake, cloudflareSender } from './intake.mjs';
 
 const env = process.env;
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -47,6 +49,11 @@ if (!PW_HASH) console.warn('ADMIN_PASSWORD_HASH not set: /admin login is disable
 if (PW_HASH && !TOTP) console.warn('ADMIN_TOTP_SECRET not set: admin login is password-only. 2FA strongly recommended.');
 
 const log = (...a) => console.log(new Date().toISOString(), ...a);
+const intake = createIntake({
+  dir: path.resolve(env.INTAKE_DIR || path.join(SITE_DIR, '.local/intake')),
+  send: cloudflareSender({ account: env.CF_ACCOUNT_ID, token: env.CF_EMAIL_TOKEN, to: env.INTAKE_TO, from: env.INTAKE_FROM || undefined }),
+  log,
+});
 const safeEq = (a, b) => { const x = Buffer.from(String(a)), y = Buffer.from(String(b)); return x.length === y.length && crypto.timingSafeEqual(x, y); };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -96,6 +103,22 @@ function gitCommit(msg, files) {
       await run('git', ['push']);
     } catch (e) { log('git sync failed (post is still live):', e.message.split('\n')[0]); }
   });
+}
+
+// AUTO_PULL=1: every 5 minutes, put new commits from GitHub live. Same as the webhook, without one.
+async function autoPull() {
+  const head = async (ref) => (await run('git', ['rev-parse', ref])).trim();
+  try {
+    await run('git', ['fetch', '--quiet']);
+    const from = await head('HEAD'), to = await head('@{u}');
+    if (from === to) return;
+    const changed = (await run('git', ['diff', '--name-only', from, to])).split('\n');
+    await run('git', ['pull', '--ff-only', '--quiet']);
+    log(`pulled ${to.slice(0, 7)}`);
+    if (changed.includes('package-lock.json')) await run('npm', ['ci', '--no-audit', '--no-fund']);
+    await rebuild();
+    if (changed.some((f) => f.startsWith('publisher/') || f === 'src/intake-fields.mjs')) { log('server code changed, restarting'); process.exit(1); } // systemd starts it again
+  } catch (e) { log('auto pull failed:', e.message.split('\n')[0]); }
 }
 
 // ── frontmatter (JSON strings are valid YAML, so no YAML library needed) ──
@@ -249,7 +272,10 @@ const server = http.createServer(async (req, res) => {
       return res.end(body);
     }
 
-    if (url.pathname === '/api/health') return send(res, 200, { ok: true, building: !!building, lastBuild });
+    if (url.pathname === '/api/health') return send(res, 200, { ok: true, building: !!building, lastBuild, form: await intake.status() });
+
+    // ── the project form (public) ──
+    if (url.pathname === '/api/intake') return await intake.handle(req, res, ip, readBody);
 
     // ── login ──
     if (url.pathname === '/api/login' && req.method === 'POST') {
@@ -394,4 +420,7 @@ const server = http.createServer(async (req, res) => {
 
 await fs.mkdir(RELEASES, { recursive: true });
 if (!(await fs.stat(path.join(RELEASES, 'current')).then(() => true, () => false))) rebuild(); // first boot
+intake.flush(); // anything left over from before a restart
+setInterval(intake.flush, 5 * 60_000).unref();
+if (env.AUTO_PULL === '1') setInterval(() => (gitChain = gitChain.then(autoPull)), Number(env.AUTO_PULL_SECONDS || 300) * 1000).unref();
 server.listen(PORT, HOST, () => log(`publisher on http://${HOST}:${PORT} · site ${SITE_DIR} · releases ${RELEASES}`));

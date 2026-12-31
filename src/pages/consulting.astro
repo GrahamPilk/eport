@@ -1,0 +1,72 @@
+---
+import Page from '../layouts/Page.astro';
+import Lockup from '../components/Lockup.astro';
+import Sorter from '../components/Sorter.astro';
+const build = [
+  { t: 'AI assistants', d: 'Drafts replies, sorts requests, or answers questions from your own documents. A person approves anything that goes out.' },
+  { t: 'Automations', d: 'A lead comes in, the record gets created, the follow-up gets drafted. No more copying between tabs.' },
+  { t: 'Small custom apps', d: 'A focused web or iPhone app when nothing off the shelf fits how you work.' },
+];
+const steps = [
+  { t: 'Fill in the form', d: 'A few questions about the work you want off your plate.' },
+  { t: 'We talk', d: "A short call to check it's worth building. If it isn't, I'll say so." },
+  { t: 'You get a written scope', d: 'One fixed price, a delivery date within 30 days, and a checklist of what "done" means.' },
+  { t: 'I build it', d: 'Half up front to start. The other half is due when everything on the checklist passes.' },
+  { t: 'I fix what breaks', d: 'Fixes are free for 30 days after delivery.' },
+];
+---
+<Page title="Consulting" description="AI assistants, automations and small custom apps for a fixed price, built by Graham Pilkington.">
+  <div slot="head" class="who"><Lockup big /></div>
+  <div class="open">
+    <div>
+      <p class="big">Tell me the task you're tired of doing by hand. I'll build the thing that does it, for a fixed price.</p>
+      <p class="cta"><a class="btn" href="/start">Start a project</a></p>
+    </div>
+    <Sorter />
+  </div>
+
+  <section aria-labelledby="c-build">
+    <h2 id="c-build">What I can build</h2>
+    <dl class="build">
+      {build.map((b) => <div><dt>{b.t}</dt><dd>{b.d}</dd></div>)}
+    </dl>
+  </section>
+
+  <section aria-labelledby="c-how">
+    <h2 id="c-how">How it works</h2>
+    <ol class="steps">
+      {steps.map((s, i) => <li><span class="px">{i + 1}</span><div><strong>{s.t}</strong><p>{s.d}</p></div></li>)}
+    </ol>
+  </section>
+
+  <section aria-labelledby="c-know">
+    <h2 id="c-know">Good to know</h2>
+    <div class="prose">
+      <p>You work directly with me, from the first call to the last fix.</p>
+      <p>What I build runs on your own accounts and API keys, so you keep it when we're done.</p>
+      <p>My consulting is new. Everything under <a href="/work">Work</a> is a product I built and run myself, not client work.</p>
+    </div>
+  </section>
+
+  <p class="cta end"><a class="btn" href="/start">Start a project</a> <a class="btn ghost" href="/work">See the work</a></p>
+</Page>
+<style>
+  .who { margin-top: calc(var(--u) * 4); }
+  .open { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: calc(var(--u) * 6); align-items: center; }
+  @media (max-width: 860px) { .open { grid-template-columns: minmax(0, 1fr); } }
+  .big { font-size: var(--step-2); line-height: 1.3; letter-spacing: -0.01em; max-width: 34ch; margin: 0; }
+  .cta { display: flex; flex-wrap: wrap; gap: 12px; margin: calc(var(--u) * 4) 0 0; }
+  .end { margin-top: calc(var(--u) * 8); }
+  section { margin-top: calc(var(--u) * 9); }
+  h2 { font-size: var(--step-2); line-height: 1.1; letter-spacing: -0.02em; margin: 0 0 calc(var(--u) * 3); }
+  .build { margin: 0; border-top: 2px solid var(--ink); }
+  .build div { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 4px calc(var(--u) * 4); padding: calc(var(--u) * 2.5) 0; border-bottom: 1px solid var(--ink); }
+  dt { font-weight: 700; font-size: var(--step-1); line-height: 1.25; }
+  dd { margin: 0; max-width: 56ch; }
+  .steps { list-style: none; margin: 0; padding: 0; }
+  .steps li { display: grid; grid-template-columns: 32px 1fr; gap: calc(var(--u) * 2.5); padding-bottom: calc(var(--u) * 3); position: relative; }
+  .steps li:not(:last-child)::before { content: ''; position: absolute; left: 15px; top: 32px; bottom: 0; width: 2px; background: repeating-linear-gradient(var(--ink) 0 4px, transparent 4px 8px); }
+  .steps .px { display: grid; place-items: center; width: 32px; height: 32px; border: 2px solid var(--ink); }
+  .steps p { margin: 2px 0 0; max-width: 56ch; }
+  @media (max-width: 640px) { .build div { grid-template-columns: 1fr; } }
+</style>

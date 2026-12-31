@@ -1,0 +1,85 @@
+---
+// Small 1-bit drawings of what each product does. Decoration only: the numbers
+// in them are examples, not real data. Add one by matching a file name in content/work.
+interface Props { id: string; }
+const { id } = Astro.props;
+
+// Peppers: a level that jumps with every dose and decays by half-life
+const dose = 9, W = 44;
+const level = Array.from({ length: W }, (_, i) => {
+  let v = 0;
+  for (let d = 2; d <= i; d += dose) v += Math.pow(0.5, (i - d) / 7);
+  return Math.round(v * 24);
+});
+const doses = Array.from({ length: W }, (_, i) => i).filter((i) => i >= 2 && (i - 2) % dose === 0);
+
+// Talos: one exercise, three sets
+const sets = [['1', '135', '8'], ['2', '155', '8'], ['3', '165', '6'], ['4', '165', '6']];
+
+// Sentinel: six agents, each a column of terminal lines
+const agents = Array.from({ length: 6 }, (_, a) => ({
+  x: 8 + (a % 3) * 50, y: 20 + Math.floor(a / 3) * 42, ask: a === 4,
+  lines: Array.from({ length: 10 }, (_, l) => 8 + ((a * 13 + l * 17 + (l * a) % 5 * 3) % 24)),
+}));
+const known = ['peppers-coaching', 'talos', 'sentinel'].includes(id);
+---
+{known && <div class="art" aria-hidden="true">
+  <svg viewBox="0 0 160 110" preserveAspectRatio="xMidYMid meet">
+    <defs>
+      <pattern id={`h-${id}`} width="2" height="2" patternUnits="userSpaceOnUse"><path d="M0 0h1v1H0zM1 1h1v1H1z" fill="var(--ink)" /></pattern>
+      <pattern id={`q-${id}`} width="2" height="2" patternUnits="userSpaceOnUse"><path d="M0 0h1v1H0z" fill="var(--ink)" /></pattern>
+    </defs>
+
+    {id === 'peppers-coaching' && <g>
+      {[0, 1, 2, 3].map((i) => <rect x="14" y={20 + i * 18} width="132" height="1" fill={`url(#q-${id})`} />)}
+      {level.map((v, i) => v > 0 && <g><rect x={14 + i * 3} y={92 - v} width="3" height={v} fill={`url(#h-${id})`} /><rect x={14 + i * 3} y={90 - v} width="3" height="3" /></g>)}
+      <rect x="14" y="92" width="132" height="1" />
+      {doses.map((d) => <path d={`M${14 + d * 3} 96h3v2h1v3h-1v1h-3v-1h-1v-3h1z`} />)}
+      <g class="scan"><rect x="14" y="14" width="1" height="78" /><rect x="11" y="10" width="7" height="5" /></g>
+    </g>}
+
+    {id === 'talos' && <g>
+      <rect x="12" y="8" width="136" height="13" /><text x="17" y="17" class="p">Bench press</text>
+      <text x="17" y="31">Set</text><text x="50" y="31">LB</text><text x="86" y="31">Reps</text>
+      {sets.map((r, i) => <g>
+        <rect x="12" y={35 + i * 14} width="136" height="1" fill={`url(#h-${id})`} />
+        <text x="17" y={45 + i * 14}>{r[0]}</text><text x="50" y={45 + i * 14}>{r[1]}</text><text x="86" y={45 + i * 14}>{r[2]}</text>
+        <path d={`M132 ${38 + i * 14}h9v9h-9zm1 1v7h7v-7z`} fill-rule="evenodd" />
+        <path class="tick" style={`--i:${i}`} d={`M134 ${42 + i * 14}h1v1h1v1h1v-1h1v-1h1v-1h1v2h-1v1h-1v1h-1v1h-1v-1h-1v-1h-1z`} />
+      </g>)}
+      <path d="M12 96h136v7H12zm1 1v5h134v-5z" fill-rule="evenodd" />
+      <rect class="rest" x="14" y="98" width="132" height="3" fill={`url(#h-${id})`} />
+    </g>}
+
+    {id === 'sentinel' && <g>
+      <rect x="4" y="6" width="152" height="9" /><path class="pf" d="M7 9h3v3H7zM12 9h3v3h-3zM17 9h3v3h-3z" />
+      <path d="M4 15h152v91H4zm1 0v90h150V15z" fill-rule="evenodd" />
+      {agents.map((a, i) => <g>
+        {a.ask
+          ? <g class="ask"><rect x={a.x} y={a.y} width="44" height="37" /><text class="p big" x={a.x + 18} y={a.y + 25}>?</text></g>
+          : <svg x={a.x + 4} y={a.y + 4} width="36" height="29" viewBox="0 0 36 29"><g class="term" style={`--i:${i}`}>{[...a.lines, ...a.lines].map((w, l) => <rect x={l % 4 === 1 ? 4 : 0} y={l * 4} width={w} height="2" fill={l % 3 === 2 ? `url(#h-${id})` : 'var(--ink)'} />)}</g></svg>}
+        <path d={`M${a.x} ${a.y}h44v37h-44zm1 1v35h42v-35z`} fill-rule="evenodd" />
+      </g>)}
+    </g>}
+  </svg>
+</div>}
+
+<style>
+  .art { background: var(--paper); }
+  svg { width: 100%; height: 100%; fill: var(--ink); shape-rendering: crispEdges; }
+  text { font: 8px var(--pixel); text-transform: uppercase; }
+  .p, .pf { fill: var(--paper); }
+  .big { font-size: 16px; }
+  @media (prefers-reduced-motion: no-preference) {
+    .scan { animation: scan 6s steps(44) infinite; }
+    .tick { animation: tick 6s step-end infinite; animation-delay: calc(var(--i) * 0.9s); }
+    .rest { transform-origin: 14px 0; animation: rest 0.9s steps(12) infinite; }
+    .term { animation: term 5s steps(10) infinite; animation-delay: calc(var(--i) * -0.7s); }
+    .ask { animation: ask 1.6s step-end infinite; }
+  }
+  @keyframes scan { to { transform: translateX(132px); } }
+  @keyframes tick { 0% { visibility: hidden; } 12%, 80% { visibility: visible; } 81% { visibility: hidden; } }
+  @keyframes rest { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+  @keyframes term { to { transform: translateY(-40px); } }
+  @keyframes ask { 50% { opacity: 0.999; filter: invert(1); } }
+</style>

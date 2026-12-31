@@ -1,0 +1,149 @@
+---
+// Past work on a slowly revolving ring. Drag it, use the arrows, or pause it.
+// Own products show their real marks. Other organizations are set in this site's
+// own type, never their logos, and each one says what it really was.
+interface Item { name: string; kind: string; detail: string; href?: string; mark?: string; }
+interface Props { items: Item[]; }
+const { items } = Astro.props;
+---
+<div class="orbit" data-orbit role="group" aria-label="Past work">
+  <ul role="list">
+    {items.map((it) => (
+      <li>
+        <div class="tile">
+          {it.mark && <span class="mark" style={`--m:url(${it.mark})`} aria-hidden="true"></span>}
+          <strong class:list={{ long: it.name.length > 16 }}>{it.name}</strong>
+        </div>
+        <p class="more"><span class="px">{it.kind}</span> {it.detail}{it.href && <> <a href={it.href}>More on {it.name}</a></>}</p>
+      </li>
+    ))}
+  </ul>
+  <div class="cap" hidden>
+    <div class="say"><p class="px" data-kind></p><p data-detail></p></div>
+    <div class="ctl">
+      <button type="button" data-prev aria-label="Previous"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M6 1h2v2H6zM4 3h2v2H4zM2 4h2v2H2zM4 5h2v2H4zM6 7h2v2H6z" /></svg></button>
+      <button type="button" data-pause aria-label="Pause the carousel" aria-pressed="false"><svg viewBox="0 0 10 10" aria-hidden="true"><path class="ii" d="M2 1h2v8H2zM6 1h2v8H6z" /><path class="go" d="M2 1h2v8H2zM4 2h2v6H4zM6 4h2v2H6z" /></svg></button>
+      <button type="button" data-next aria-label="Next"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 1h2v2H2zM4 3h2v2H4zM6 4h2v2H6zM4 5h2v2H4zM2 7h2v2H2z" /></svg></button>
+    </div>
+  </div>
+</div>
+
+<style>
+  ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: calc(var(--u) * 3); }
+  .tile { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center; background: var(--paper); border: 2px solid var(--ink); padding: 12px; min-height: 128px; }
+  .tile strong { font-size: 1.45rem; line-height: 1.1; letter-spacing: -0.02em; }
+  .tile strong.long { font-size: 1.2rem; }
+  .mark { width: 44px; height: 44px; background: currentColor; -webkit-mask: var(--m) center/contain no-repeat; mask: var(--m) center/contain no-repeat; }
+  .more { margin: 8px 0 0; }
+  .more .px { display: block; }
+
+  /* once the script runs */
+  .orbit.on { border: 2px solid var(--ink); }
+  .on ul { display: block; position: relative; height: 340px; overflow: hidden; touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; }
+  .on ul:active { cursor: grabbing; }
+  .on ul::before { /* the track */
+    content: ''; position: absolute; left: 50%; top: 50%; width: calc(var(--r) * 2); height: calc(var(--rise) * 2); transform: translate(-50%, -50%);
+    border: 4px solid var(--ink); border-radius: 50%; -webkit-mask: var(--d50) 0 0/4px 4px; mask: var(--d50) 0 0/4px 4px;
+  }
+  .on li { position: absolute; left: 50%; top: 50%; width: 208px; margin: -68px 0 0 -104px; will-change: transform; }
+  .on .tile { height: 136px; }
+  .on .more { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); margin: 0; }
+  .on li[data-far] .tile { position: relative; }
+  .on li[data-far] .tile::after { content: ''; position: absolute; inset: -2px; background: var(--paper); -webkit-mask: var(--d50) 0 0/4px 4px; mask: var(--d50) 0 0/4px 4px; }
+  .on li[data-front] .tile { background: var(--ink); color: var(--paper); }
+  .cap { display: flex; align-items: center; justify-content: space-between; gap: 16px; border-top: 2px solid var(--ink); padding: 12px 8px 12px 16px; min-height: 92px; }
+  .cap[hidden] { display: none; }
+  .cap p { margin: 0; }
+  .ctl { display: flex; flex: none; }
+  button { width: 44px; height: 44px; display: grid; place-items: center; background: none; border: 0; padding: 0; color: inherit; cursor: pointer; }
+  button[hidden] { display: none; }
+  button svg { width: 20px; height: 20px; fill: currentColor; shape-rendering: crispEdges; }
+  button:hover { background: var(--ink); color: var(--paper); }
+  .go, button[aria-pressed='true'] .ii { display: none; }
+  button[aria-pressed='true'] .go { display: block; }
+  @media (max-width: 760px) {
+    .on ul { height: 300px; }
+    .on li { width: 148px; margin: -56px 0 0 -74px; }
+    .on .tile { height: 112px; min-height: 0; }
+    .on .tile strong { font-size: 1.05rem; } .on .tile strong.long { font-size: 0.95rem; }
+    .mark { width: 36px; height: 36px; }
+    .cap { flex-wrap: wrap; gap: 4px 16px; } .say { flex: 1 1 100%; min-height: 76px; } .ctl { margin-left: -8px; }
+  }
+</style>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('[data-orbit]')) {
+    const ul = root.querySelector('ul')!, li = [...ul.children] as HTMLElement[], n = li.length, gap = (Math.PI * 2) / n;
+    if (n < 3) continue; // two tiles don't make a ring
+    const cap = root.querySelector<HTMLElement>('.cap')!, kind = root.querySelector('[data-kind]')!, detail = root.querySelector('[data-detail]')!;
+    const pauseBtn = root.querySelector<HTMLButtonElement>('[data-pause]')!, say = root.querySelector<HTMLElement>('.say')!;
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let a = 0, to: number | null = null, spin = 0, front = -1, R = 300, rise = 70, raf = 0, last = 0, seen = false;
+    let paused = still, over = false, drag: { x: number; a: number; t: number } | null = null, dragged = false;
+
+    const draw = () => {
+      let best = 0, bz = -2;
+      li.forEach((el, i) => {
+        const t = i * gap + a, z = Math.cos(t), s = 0.6 + (z + 1) * 0.225;
+        el.style.transform = `translate(${Math.round(Math.sin(t) * R)}px, ${Math.round(z * rise)}px) scale(${s.toFixed(3)})`;
+        el.style.zIndex = String(Math.round(z * 50) + 50);
+        el.toggleAttribute('data-far', z < -0.25);
+        if (z > bz) { bz = z; best = i; }
+      });
+      if (best === front) return;
+      front = best;
+      li.forEach((el, i) => el.toggleAttribute('data-front', i === best));
+      const m = li[best].querySelector('.more')!;
+      kind.textContent = m.querySelector('.px')!.textContent;
+      detail.replaceChildren(...[...m.childNodes].slice(1).map((c) => c.cloneNode(true)));
+    };
+    const frame = (now: number) => {
+      raf = 0; const dt = Math.min(50, now - (last || now)) / 1000; last = now;
+      if (!drag) {
+        if (to !== null) { a += (to - a) * Math.min(1, dt * 9); if (Math.abs(to - a) < 0.004) { a = to; to = null; } }
+        else if (Math.abs(spin) > 0.05) { a += spin * dt; spin *= Math.pow(0.12, dt); }
+        // lingers while a tile is at the front, hurries through the gaps
+        else if (!paused && !over) a -= dt * (0.34 - 0.24 * Math.cos(a * n));
+      }
+      draw();
+      if (seen && (drag || to !== null || Math.abs(spin) > 0.05 || (!paused && !over))) raf = requestAnimationFrame(frame);
+    };
+    const wake = () => { if (!raf && seen) { last = 0; raf = requestAnimationFrame(frame); } };
+    const step = (d: number) => {
+      spin = 0; say.setAttribute('aria-live', 'polite');
+      to = (Math.round((to ?? a) / gap) - d) * gap;
+      if (still) { a = to; to = null; draw(); } else wake();
+    };
+    root.querySelector('[data-prev]')!.addEventListener('click', () => step(-1));
+    root.querySelector('[data-next]')!.addEventListener('click', () => step(1));
+    pauseBtn.addEventListener('click', () => {
+      paused = !paused; if (!paused) say.removeAttribute('aria-live');
+      pauseBtn.setAttribute('aria-pressed', String(paused)); pauseBtn.setAttribute('aria-label', paused ? 'Play the carousel' : 'Pause the carousel'); wake();
+    });
+    if (still) pauseBtn.hidden = true;
+    root.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') over = true; });
+    root.addEventListener('pointerleave', () => { over = false; wake(); });
+    root.addEventListener('focusin', (e) => { if ((e.target as HTMLElement).matches(':focus-visible')) over = true; });
+    root.addEventListener('focusout', () => { over = false; wake(); });
+
+    ul.addEventListener('pointerdown', (e) => { if (e.button) return; drag = { x: e.clientX, a, t: performance.now() }; dragged = false; to = null; spin = 0; wake(); });
+    addEventListener('pointermove', (e) => {
+      if (!drag) return;
+      const was = a, now = performance.now(); a = drag.a + (e.clientX - drag.x) / R;
+      if (Math.abs(e.clientX - drag.x) > 6) dragged = true;
+      spin = Math.max(-7, Math.min(7, (a - was) / Math.max(0.008, (now - drag.t) / 1000))); drag.t = now;
+    }, { passive: true });
+    for (const t of ['pointerup', 'pointercancel']) addEventListener(t, () => { if (drag) { if (performance.now() - drag.t > 80 || still) spin = 0; drag = null; draw(); wake(); } });
+    // a click on a tile brings it round to the front
+    ul.addEventListener('click', (e) => {
+      const i = li.indexOf((e.target as HTMLElement).closest('li') as HTMLElement); if (i < 0 || dragged) return;
+      const t = i * gap + a; to = a - Math.atan2(Math.sin(t), Math.cos(t)); say.setAttribute('aria-live', 'polite');
+      if (still) { a = to; to = null; draw(); } else wake();
+    });
+
+    const size = () => { const wide = innerWidth > 760; R = Math.min(ul.clientWidth / 2 - (wide ? 100 : 36), 430); rise = wide ? 74 : 78; ul.style.setProperty('--r', R + 'px'); ul.style.setProperty('--rise', rise + 'px'); draw(); };
+    root.classList.add('on'); cap.hidden = false; size();
+    new ResizeObserver(size).observe(root);
+    new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen) wake(); else { cancelAnimationFrame(raf); raf = 0; } }).observe(root);
+  }
+</script>

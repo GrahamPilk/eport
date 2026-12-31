@@ -1,0 +1,62 @@
+---
+// The pitch as a toy: a heap of paper, and a button that hands it off.
+const kinds = ['Emails', 'Invoices', 'Notes'];
+const papers = Array.from({ length: 24 }, (_, i) => ({ kind: i % 3, n: Math.floor(i / 3) }));
+---
+<div class="sorter" data-sorter>
+  <div class="desk" aria-hidden="true">
+    {papers.map((p) => (
+      <svg class="paper" data-kind={p.kind} data-n={p.n} viewBox="0 0 16 20">
+        <path class="bg" d="M0 0h16v20H0z" /><path d="M0 0h16v20H0zm1 1v18h14V1z" fill-rule="evenodd" />
+        {p.kind === 0 && <path d="M3 6h10v8H3zm1 1v6h8V7zM5 8h1v1h1v1h2V9h1V8h1v1h-1v1H9v1H7v-1H6V9H5z" fill-rule="evenodd" />}
+        {p.kind === 1 && <path d="M3 4h6v1H3zM3 7h10v1H3zM3 10h10v1H3zM9 14h4v2H9z" />}
+        {p.kind === 2 && <path d="M3 4h2v2H3zM7 4h6v1H7zM3 9h2v2H3zM7 9h5v1H7zM3 14h2v2H3zM7 14h6v1H7z" />}
+      </svg>
+    ))}
+    {kinds.map((k, i) => <span class="px tray" style={`--k:${i}`}>{k}</span>)}
+  </div>
+  <div class="bar">
+    <p aria-live="polite" data-say>Your Monday.</p>
+    <button class="btn" type="button" data-go>Hand it off</button>
+  </div>
+</div>
+<style>
+  .sorter { border: 2px solid var(--ink); }
+  .desk { position: relative; height: 260px; overflow: hidden; }
+  .paper { position: absolute; left: 0; top: 0; width: 48px; height: 60px; fill: var(--ink); shape-rendering: crispEdges; transform: translate(var(--x, 0), var(--y, 0)); }
+  .paper .bg { fill: var(--paper); }
+  .tray { position: absolute; bottom: 10px; left: calc((var(--k) + 0.5) * 100% / 3); transform: translateX(-50%); visibility: hidden; }
+  .done .tray { visibility: visible; }
+  .bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; border-top: 2px solid var(--ink); padding: 14px 16px; }
+  .bar p { margin: 0; font-weight: 700; }
+  .btn { flex: none; font: 700 var(--step-0)/1 var(--body); cursor: pointer; border-radius: 0; }
+  @media (prefers-reduced-motion: no-preference) { .ready .paper { transition: transform 0.5s steps(7); transition-delay: calc(var(--d, 0) * 28ms); } }
+  @media (scripting: none) { .bar button { display: none; } }
+</style>
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('[data-sorter]')) {
+    const desk = root.querySelector<HTMLElement>('.desk')!, papers = [...root.querySelectorAll<SVGElement>('.paper')];
+    const btn = root.querySelector<HTMLButtonElement>('[data-go]')!, say = root.querySelector<HTMLElement>('[data-say]')!;
+    let done = false, seed = 7;
+    const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    let mess = papers.map(() => [rnd(), rnd()]);
+    const snap = (n: number) => Math.round(n / 3) * 3; // stay on the pixel grid (1 cell = 3px)
+    const place = () => {
+      const w = desk.clientWidth, h = desk.clientHeight;
+      papers.forEach((p, i) => {
+        const k = +p.dataset.kind!, n = +p.dataset.n!;
+        const x = done ? (k + 0.5) * w / 3 - 24 - 10 + n * 3 : w * 0.5 - 24 + (mess[i][0] + mess[i][1] - 1) * (w * 0.46);
+        const y = done ? h - 104 - n * 12 : 14 + mess[i][1] * (h - 90);
+        p.style.setProperty('--x', snap(x) + 'px'); p.style.setProperty('--y', snap(y) + 'px'); p.style.setProperty('--d', String(i));
+      });
+    };
+    place(); requestAnimationFrame(() => root.classList.add('ready'));
+    addEventListener('resize', place);
+    btn.addEventListener('click', () => {
+      done = !done; if (!done) mess = papers.map(() => [rnd(), rnd()]);
+      root.classList.toggle('done', done); place();
+      btn.textContent = done ? 'Make a mess' : 'Hand it off';
+      say.textContent = done ? 'Sorted. You check it and approve.' : 'Your Monday.';
+    });
+  }
+</script>

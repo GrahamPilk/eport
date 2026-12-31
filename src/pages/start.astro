@@ -1,0 +1,109 @@
+---
+import Page from '../layouts/Page.astro';
+import { SECTIONS, FIELDS } from '../intake-fields.mjs';
+import { SITE } from '../site.config.mjs';
+---
+<Page title="Start a project" description="Tell Graham Pilkington what you want fixed, built or automated.">
+  <p slot="head" class="lede">Only {FIELDS.filter((f) => f.required).length} of these are required. The rest help me scope it properly. I'll reply by email.</p>
+
+  <form method="post" action="/api/intake" data-intake data-names={FIELDS.map((f) => f.name).join(' ')}>
+    {SECTIONS.map((s, i) => <section aria-labelledby={`s-${i}`}>
+    <h2 id={`s-${i}`}><span class="px">{i + 1}/{SECTIONS.length}</span> {s.title}</h2>
+    {s.fields.map((f: any) => {
+      const id = `f-${f.name}`, hint = f.hint ? `${id}-hint` : undefined;
+      if (f.type === 'choice') return (
+        <fieldset>
+          <legend>{f.label}{!f.required && <span class="opt"> (optional)</span>}</legend>
+          <div class="choices">
+            {f.options.map((o: string) => <label class="choice"><input type="radio" name={f.name} value={o} required={f.required} /><span>{o}</span></label>)}
+          </div>
+        </fieldset>
+      );
+      return (
+        <div class="field">
+          <label for={id}>{f.label}{!f.required && <span class="opt"> (optional)</span>}</label>
+          {f.hint && <p class="hint" id={hint}>{f.hint}</p>}
+          {f.type === 'textarea'
+            ? <textarea id={id} name={f.name} rows={f.rows} maxlength={f.max} required={f.required} aria-describedby={hint}></textarea>
+            : <input id={id} name={f.name} type={f.type} maxlength={f.max} required={f.required} autocomplete={f.autocomplete} aria-describedby={hint} />}
+        </div>
+      );
+    })}
+    </section>)}
+    <div class="trap" aria-hidden="true">
+      <label for="f-leave">Leave this empty</label>
+      <input id="f-leave" name="leave_empty" tabindex="-1" autocomplete="off" />
+    </div>
+    <input type="hidden" name="card" />
+    <p class="hint">I use this only to reply to you. See the <a href="/privacy">privacy note</a>.</p>
+    <button class="btn" type="submit">Send</button>
+    <div class="err" role="alert" hidden>
+      <p><strong data-err></strong></p>
+      <p>Your answers are still here. You can try again, or <a data-mail href={`mailto:${SITE.email}`}>email them to me</a>.</p>
+    </div>
+  </form>
+
+  <script>
+    const form = document.querySelector<HTMLFormElement>('[data-intake]')!;
+    const btn = form.querySelector('button')!, box = form.querySelector<HTMLElement>('.err')!;
+    const card = form.elements.namedItem('card') as HTMLInputElement;
+    try { card.value = sessionStorage.getItem('card') || ''; } catch {}
+
+    const fail = (msg: string) => {
+      box.querySelector('[data-err]')!.textContent = msg;
+      // carry the answers into the email so nothing has to be typed twice
+      const d = new FormData(form);
+      const body = form.dataset.names!.split(' ')
+        .filter((k) => d.get(k)).map((k) => `${k}: ${d.get(k)}`).join('\n\n').slice(0, 1500);
+      const a = box.querySelector<HTMLAnchorElement>('[data-mail]')!;
+      a.href = `${a.href.split('?')[0]}?subject=${encodeURIComponent('Project request')}&body=${encodeURIComponent(body)}`;
+      box.hidden = false;
+    };
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (btn.disabled) return;
+      box.hidden = true; btn.disabled = true; btn.textContent = 'Sending…';
+      try {
+        const r = await fetch(form.action, {
+          method: 'POST',
+          headers: { Accept: 'application/json' },
+          body: new URLSearchParams(new FormData(form) as any),
+          signal: AbortSignal.timeout(20000),
+        });
+        const out = await r.json().catch(() => ({}));
+        if (r.ok && out.ok) { location.assign('/start/thanks'); return; }
+        fail(out.error || "That didn't send.");
+      } catch { fail("That didn't send. Check your connection."); }
+      btn.disabled = false; btn.textContent = 'Send';
+    });
+  </script>
+</Page>
+<style>
+  .lede { font-size: var(--step-1); max-width: 40ch; margin: 16px 0 0; }
+  form { max-width: 640px; display: grid; gap: calc(var(--u) * 4); }
+  section { display: grid; gap: calc(var(--u) * 4); padding-top: calc(var(--u) * 3); border-top: 2px solid var(--ink); margin-bottom: calc(var(--u) * 3); }
+  h2 { display: flex; align-items: baseline; gap: 14px; font-size: var(--step-2); line-height: 1.1; letter-spacing: -0.02em; margin: 0; }
+  h2 .px { letter-spacing: 0.04em; }
+  label, legend { font-weight: 700; padding: 0; }
+  .opt { font-weight: 400; }
+  .hint { margin: 2px 0 0; font-size: var(--step--1); }
+  input:not([type='radio']), textarea {
+    display: block; width: 100%; margin-top: 8px; padding: 12px; min-height: 48px; font: inherit; color: var(--ink);
+    background: var(--paper); border: 2px solid var(--ink); border-radius: 0; appearance: none;
+  }
+  textarea { resize: vertical; line-height: 1.5; }
+  input:focus-visible, textarea:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+  fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+  .choices { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .choice { font-weight: 400; position: relative; cursor: pointer; }
+  .choice input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+  .choice span { display: flex; align-items: center; min-height: 48px; padding: 0 16px; border: 2px solid var(--ink); }
+  .choice input:checked + span { background: var(--ink); color: var(--paper); }
+  .choice input:focus-visible + span { outline: 3px solid var(--ink); outline-offset: 3px; }
+  .trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  .btn { justify-self: start; font: 700 var(--step-0)/1 var(--body); cursor: pointer; border-radius: 0; }
+  .btn:disabled { cursor: progress; }
+  .err { border: 2px solid var(--ink); border-left-width: 8px; padding: 12px 16px; }
+  .err p { margin: 0; }
+</style>

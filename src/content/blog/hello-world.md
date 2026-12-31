@@ -2,6 +2,7 @@
 title: "Hello, world (in two colours)"
 description: "Why this site is strictly black and white, and how the dithering works."
 date: 2026-11-24
+draft: true
 tags: ["meta", "design"]
 ---
 

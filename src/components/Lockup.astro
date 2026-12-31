@@ -1,0 +1,27 @@
+---
+// Consulting name and mark. Falls back to Graham's own name when there's no agency name.
+import { SITE } from '../site.config.mjs';
+import { initials } from '../initials.mjs';
+interface Props { big?: boolean; }
+const { big = false } = Astro.props;
+const a = SITE.agency;
+---
+<div class:list={['lockup', { big }]}>
+  {a.name && a.mark
+    ? <span class="mark" style={`--m:url(${a.mark})`} aria-hidden="true"></span>
+    : <span class="tile px" aria-hidden="true">{a.name ? initials(a.name) : SITE.short}</span>}
+  <p>{a.name
+    ? <><strong>{a.name}</strong><span>{a.line}</span></>
+    : <><strong>{SITE.name}</strong><span>AI consulting</span></>}</p>
+</div>
+<style>
+  .lockup { display: flex; align-items: center; gap: 16px; }
+  .mark, .tile { flex: none; width: 64px; height: 64px; }
+  .mark { background: var(--ink); -webkit-mask: var(--m) center/contain no-repeat; mask: var(--m) center/contain no-repeat; }
+  .tile { display: grid; place-items: center; background: var(--ink); color: var(--paper); font-size: 1.6rem; letter-spacing: 0; }
+  p { margin: 0; line-height: 1.35; }
+  strong, span { display: block; }
+  strong { font-size: var(--step-1); letter-spacing: -0.015em; }
+  .big .mark, .big .tile { width: 96px; height: 96px; }
+  .big strong { font-size: var(--step-2); }
+</style>

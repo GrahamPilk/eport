@@ -1,0 +1,255 @@
+---
+// A few thousand pixels that fly together into one mark after another.
+// Drawn on a coarse grid over the whole hero in "difference" blend, so a pixel
+// crossing the name flips it instead of covering it. Needs a positioned parent
+// with the class `swarm-band`. Without JavaScript the first mark just sits there.
+interface Item { name: string; note: string; href: string; mark?: string; text?: string; }
+interface Props { items: Item[]; }
+const { items } = Astro.props;
+const first = items[0];
+---
+<div class="swarm" data-swarm={JSON.stringify(items.map(({ mark, text }) => ({ mark, text })))}>
+  <canvas aria-hidden="true"></canvas>
+  <div class="stage" aria-hidden="true"><span class="still px">{first.text}</span></div>
+  <div class="cap">
+    <ul role="list">
+      {items.map((it, i) => (
+        <li hidden={i > 0}><a href={it.href}><strong>{it.name}</strong><span class="px">{it.note}<span class="ar"> →</span></span></a></li>
+      ))}
+    </ul>
+    <div class="ctl" hidden>
+      <button type="button" data-prev aria-label="Previous"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M6 1h2v2H6zM4 3h2v2H4zM2 4h2v2H2zM4 5h2v2H4zM6 7h2v2H6z" /></svg></button>
+      <button type="button" data-pause aria-label="Pause the animation" aria-pressed="false"><svg viewBox="0 0 10 10" aria-hidden="true"><path class="ii" d="M2 1h2v8H2zM6 1h2v8H6z" /><path class="go" d="M2 1h2v8H2zM4 2h2v6H4zM6 4h2v2H6z" /></svg></button>
+      <button type="button" data-next aria-label="Next"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 1h2v2H2zM4 3h2v2H4zM6 4h2v2H6zM4 5h2v2H4zM2 7h2v2H2z" /></svg></button>
+    </div>
+  </div>
+</div>
+
+<style>
+  .swarm { width: 100%; max-width: 440px; justify-self: end; }
+  canvas {
+    position: absolute; left: 0; top: 0; width: 100%; height: 100%; max-width: none; z-index: 2; pointer-events: none;
+    mix-blend-mode: difference; image-rendering: pixelated; image-rendering: crisp-edges;
+  }
+  .stage { aspect-ratio: 1; display: grid; place-items: center; touch-action: pan-y; cursor: pointer; }
+  .still { display: grid; place-items: center; width: 72%; aspect-ratio: 1; background: var(--ink); color: var(--paper); font-size: 7rem; letter-spacing: 0; line-height: 1; }
+  .swarm.on .still { visibility: hidden; }
+  .cap { display: flex; align-items: center; gap: 12px; border-top: 2px solid var(--ink); padding-top: 8px; min-height: 60px; }
+  .cap ul { list-style: none; margin: 0; padding: 0; flex: 1; min-width: 0; }
+  .cap a { display: block; text-decoration: none; padding: 4px 0; line-height: 1.3; }
+  .cap a strong { display: block; }
+  .cap a:hover strong { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 0.2em; }
+  .ctl { display: flex; }
+  .ctl[hidden] { display: none; }
+  button { width: 44px; height: 44px; display: grid; place-items: center; background: none; border: 0; padding: 0; color: inherit; cursor: pointer; }
+  button[hidden] { display: none; }
+  button svg { width: 20px; height: 20px; fill: currentColor; shape-rendering: crispEdges; }
+  button:hover { background: var(--ink); color: var(--paper); }
+  .go, button[aria-pressed='true'] .ii { display: none; }
+  button[aria-pressed='true'] .go { display: block; }
+  @media (max-width: 480px) { .ar { display: none; } }
+  @media (max-width: 760px) { .swarm { max-width: none; } .stage { aspect-ratio: 1 / 0.82; } }
+</style>
+
+<script>
+  const HOLD = 5200;  // ms a mark stays put before the next one
+  const DEPTH = 7;    // layers of thickness, in cells
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const B = [0,32,8,40,2,34,10,42,48,16,56,24,50,18,58,26,12,44,4,36,14,46,6,38,60,28,52,20,62,30,54,22,
+    3,35,11,43,1,33,9,41,51,19,59,27,49,17,57,25,15,47,7,39,13,45,5,37,63,31,55,23,61,29,53,21].map((v) => (v + 0.5) / 64);
+
+  type Shape = { x: Float32Array; y: Float32Array; z: Float32Array; k: Uint8Array; n: number }; // k: 0 face, 1 side, 2 shadow
+
+  async function boot(root: HTMLElement) {
+    const band = root.closest<HTMLElement>('.swarm-band')!, cv = root.querySelector('canvas')!, stage = root.querySelector<HTMLElement>('.stage')!;
+    const marks: { mark?: string; text?: string }[] = JSON.parse(root.dataset.swarm!);
+    const caps = [...root.querySelectorAll<HTMLElement>('.cap li')], ctl = root.querySelector<HTMLElement>('.ctl')!;
+    const pauseBtn = ctl.querySelector<HTMLButtonElement>('[data-pause]')!, list = root.querySelector('ul')!;
+    const ctx = cv.getContext('2d')!;
+    const pics = await Promise.all([
+      document.fonts.load('8px Silkscreen'),
+      ...marks.map((m) => m.mark ? new Promise<HTMLImageElement | null>((ok) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = m.mark!; }) : null),
+    ]).then((r) => r.slice(1) as (HTMLImageElement | null)[]);
+
+    let cell = 4, cols = 0, rows = 0, S = 0, ox = 0, oy = 0; // ox, oy: stage centre, in cells
+    let img: ImageData, px: Uint32Array, shapes: Shape[] = [], N = 0;
+    let X = new Float32Array(0), Y = X, VX = X, VY = X, WAIT = X, SEED = X;
+    let at = 0, since = 0, paused = false, seen = true, raf = 0, last = 0, clock = 0, first = true;
+    let mx = -999, my = -999, tilt = 0, nod = 0, tiltTo = 0, nodTo = 0, aimed = -9999, bob = 0, acc = 0;
+
+    function raster(i: number): Shape {
+      const o = document.createElement('canvas'); o.width = o.height = S;
+      const c = o.getContext('2d', { willReadFrequently: true })!, m = marks[i], pic = pics[i];
+      if (pic) {
+        const r = Math.min(S / pic.naturalWidth, S / pic.naturalHeight), w = pic.naturalWidth * r, h = pic.naturalHeight * r;
+        c.drawImage(pic, (S - w) / 2, (S - h) / 2, w, h);
+      } else { // a solid tile with the letters cut out
+        c.fillRect(0, 0, S, S); c.globalCompositeOperation = 'destination-out';
+        const fs = Math.max(8, Math.floor(S * 0.62 / 8) * 8);
+        c.font = `${fs}px Silkscreen`; c.textAlign = 'center'; c.textBaseline = 'alphabetic';
+        const b = c.measureText(m.text || '');
+        c.fillText(m.text || '', Math.round(S / 2 + fs / 16), Math.round((S + b.actualBoundingBoxAscent - b.actualBoundingBoxDescent) / 2));
+      }
+      const a = c.getImageData(0, 0, S, S).data;
+      const on = (x: number, y: number) => x >= 0 && y >= 0 && x < S && y < S && a[(y * S + x) * 4 + 3] > 118;
+      const p: number[][] = [], h = S / 2;
+      for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) if (on(x, y)) {
+        p.push([x - h, y - h, DEPTH / 2, 0]);
+        if (!on(x - 1, y) || !on(x + 1, y) || !on(x, y - 1) || !on(x, y + 1)) for (let z = 1; z <= DEPTH; z++) p.push([x - h, y - h, DEPTH / 2 - z, 1]);
+      }
+      const sw = S * 0.5, sh = S * 0.075; // dithered shadow on the floor
+      for (let y = -sh; y <= sh; y++) for (let x = -sw; x <= sw; x++) {
+        const v = 1 - (x * x) / (sw * sw) - (y * y) / (sh * sh);
+        if (v > 0 && v * 0.7 > B[((y + 64) & 7) * 8 + ((x + 512) & 7)]) p.push([x, S * 0.62 + y, 0, 2]);
+      }
+      // loosely keep neighbours together so a change looks like a flock, not static
+      p.sort((q, r) => (q[0] + q[1] * 0.4) - (r[0] + r[1] * 0.4));
+      const s: Shape = { n: p.length, x: new Float32Array(p.length), y: new Float32Array(p.length), z: new Float32Array(p.length), k: new Uint8Array(p.length) };
+      p.forEach((q, j) => { s.x[j] = q[0]; s.y[j] = q[1]; s.z[j] = q[2]; s.k[j] = q[3]; });
+      return s;
+    }
+
+    function layout() {
+      const r = band.getBoundingClientRect(), g = stage.getBoundingClientRect();
+      cell = r.width < 760 ? 3 : 4;
+      cols = Math.ceil(r.width / cell); rows = Math.ceil(r.height / cell);
+      cv.width = cols; cv.height = rows; cv.style.width = cols * cell + 'px'; cv.style.height = rows * cell + 'px';
+      img = ctx.createImageData(cols, rows); px = new Uint32Array(img.data.buffer);
+      S = Math.floor(Math.min(g.width, g.height) / cell * 0.74);
+      ox = (g.left - r.left + g.width / 2) / cell; oy = (g.top - r.top + g.height * 0.47) / cell;
+      shapes = marks.map((_, i) => raster(i));
+      const n = Math.max(...shapes.map((s) => s.n));
+      if (n !== N) { // keep whatever is already flying, add or drop the rest
+        const grow = (a: Float32Array, f: (i: number) => number) => { const b = new Float32Array(n); for (let i = 0; i < n; i++) b[i] = i < N ? a[i] : f(i); return b; };
+        X = grow(X, () => ox); Y = grow(Y, () => oy); VX = grow(VX, () => 0); VY = grow(VY, () => 0); WAIT = grow(WAIT, () => 0); SEED = grow(SEED, () => Math.random());
+        N = n;
+      }
+    }
+
+    let order: Uint32Array = new Uint32Array(0);
+    function assign() { // spread the shape's points over all particles; spares double up
+      const s = shapes[at]; order = new Uint32Array(N);
+      for (let i = 0; i < N; i++) order[i] = Math.min(s.n - 1, Math.floor(i * s.n / N));
+    }
+
+    function burst(cx: number, cy: number, power: number) {
+      for (let i = 0; i < N; i++) {
+        const dx = X[i] - cx, dy = Y[i] - cy, d = Math.hypot(dx, dy) + 0.01, sp = power * (0.35 + SEED[i]);
+        const a = Math.atan2(dy, dx) + (SEED[i] - 0.5) * 1.4;
+        VX[i] += Math.cos(a) * sp - dy / d * power * 0.35; VY[i] += Math.sin(a) * sp * 0.6 + dx / d * power * 0.35;
+        WAIT[i] = 12 + SEED[i] * 26 + Math.max(0, (X[i] - cx) / S) * 6; // ticks before it heads home
+      }
+    }
+
+    function show(i: number, byHand = false, cx = ox, cy = oy) {
+      at = (i + marks.length) % marks.length; since = clock;
+      caps.forEach((c, j) => (c.hidden = j !== at));
+      if (byHand) list.setAttribute('aria-live', 'polite'); else list.removeAttribute('aria-live');
+      assign();
+      if (reduce) { settle(); draw(); return; }
+      // a tap sends pixels across the whole top; changes on its own stay clear of the text
+      burst(cx, cy, (cols > 200 ? 9 : 4.6) * (byHand ? 1 : 0.55));
+      wake();
+    }
+
+    // where point j sits right now, turned in 3D and seen from the front
+    let ct = 1, st = 0, cn = 1, sn = 0;
+    const turn = () => { ct = Math.cos(tilt); st = Math.sin(tilt); cn = Math.cos(nod); sn = Math.sin(nod); };
+    const tx = (s: Shape, j: number) => ox + (s.k[j] === 2 ? s.x[j] : s.x[j] * ct + s.z[j] * st);
+    const ty = (s: Shape, j: number) => oy + (s.k[j] === 2 ? s.y[j] : s.y[j] * cn + s.z[j] * sn + bob);
+    function settle() { tilt = -0.42; nod = 0.3; turn(); const s = shapes[at]; for (let i = 0; i < N; i++) { const j = order[i]; X[i] = tx(s, j); Y[i] = ty(s, j); VX[i] = VY[i] = 0; } }
+
+    function step() {
+      const s = shapes[at];
+      if (clock - aimed > 1800) { tiltTo = Math.sin(clock / 1500) * 0.62; nodTo = 0.16 + Math.cos(clock / 2300) * 0.2; }
+      tilt += (tiltTo - tilt) * 0.07; nod += (nodTo - nod) * 0.07; turn();
+      bob = Math.sin(clock / 900) * 1.6;
+      const R = cols > 200 ? 15 : 11, R2 = R * R;
+      for (let i = 0; i < N; i++) {
+        if (WAIT[i] > 0) {
+          WAIT[i]--; // free flight, curling a little
+          const c = 0.07 * (SEED[i] - 0.5), vx = VX[i];
+          VX[i] = (vx - VY[i] * c) * 0.955; VY[i] = (VY[i] + vx * c) * 0.955;
+        } else {
+          const j = order[i], k = 0.045 + SEED[i] * 0.03;
+          VX[i] = (VX[i] + (tx(s, j) - X[i]) * k) * 0.76; VY[i] = (VY[i] + (ty(s, j) - Y[i]) * k) * 0.76;
+        }
+        const dx = X[i] - mx, dy = Y[i] - my, d2 = dx * dx + dy * dy;
+        if (d2 < R2) { const d = Math.sqrt(d2) + 0.01, f = (1 - d / R) * 2.6; VX[i] += dx / d * f; VY[i] += dy / d * f; }
+        X[i] += VX[i]; Y[i] += VY[i];
+      }
+    }
+
+    function draw() {
+      px.fill(0);
+      const s = shapes[at], shine = reduce || paused ? -999 : ((clock % 4200) / 4200) * S * 4 - S * 1.6;
+      for (let pass = 0; pass < 2; pass++) for (let i = 0; i < N; i++) {
+        const k = s.k[order[i]];
+        if ((k === 0) !== (pass === 1)) continue;
+        // nearly home counts as home, so a settled mark has clean edges
+        const j = order[i], hx = tx(s, j), hy = ty(s, j), home = Math.abs(hx - X[i]) < 0.8 && Math.abs(hy - Y[i]) < 0.8;
+        const x = Math.round(home ? hx : X[i]), y = Math.round(home ? hy : Y[i]);
+        if (x < 0 || y < 0 || x >= cols || y >= rows) continue;
+        const q = y * cols + x;
+        if (k === 1) { if ((x + y) & 1) px[q] = 0xffffffff; continue; }
+        if (k === 0) { const g = x - ox + (y - oy) * 0.6 - shine; if (g > 0 && g < 7 && ((x + y) & 1)) { px[q] = 0; continue; } }
+        px[q] = 0xffffffff;
+      }
+      ctx.putImageData(img, 0, 0);
+    }
+
+    function frame(now: number) {
+      raf = 0;
+      const dt = Math.min(50, now - (last || now)); last = now;
+      acc += dt;
+      while (acc >= 16.6) { acc -= 16.6; clock += 16.6; step(); }
+      draw();
+      if (!paused && clock - since > HOLD) show(at + 1);
+      if (seen && !paused) raf = requestAnimationFrame(frame);
+    }
+    function wake() { if (!raf && seen && !reduce) { last = 0; raf = requestAnimationFrame(frame); } }
+    // paused: finish the current move, then hold still
+    function pause(on: boolean) {
+      paused = on; pauseBtn.setAttribute('aria-pressed', String(on)); pauseBtn.setAttribute('aria-label', on ? 'Play the animation' : 'Pause the animation');
+      if (on) { cancelAnimationFrame(raf); raf = 0; for (let i = 0; i < N; i++) WAIT[i] = 0; settle(); draw(); } else { since = clock; wake(); }
+    }
+    const go = (d: number) => { if (paused) { at = (at + d + marks.length) % marks.length; caps.forEach((c, j) => (c.hidden = j !== at)); list.setAttribute('aria-live', 'polite'); assign(); settle(); draw(); } else show(at + d, true); };
+    ctl.querySelector('[data-prev]')!.addEventListener('click', () => go(-1));
+    ctl.querySelector('[data-next]')!.addEventListener('click', () => go(1));
+    pauseBtn.addEventListener('click', () => pause(!paused));
+    if (reduce) pauseBtn.hidden = true;
+
+    const local = (e: PointerEvent) => { const r = band.getBoundingClientRect(); return [(e.clientX - r.left) / cell, (e.clientY - r.top) / cell]; };
+    band.addEventListener('pointermove', (e) => {
+      [mx, my] = local(e); aimed = clock;
+      tiltTo = Math.max(-0.75, Math.min(0.75, (mx - ox) / S * 0.7)); nodTo = Math.max(-0.5, Math.min(0.6, (my - oy) / S * 0.7));
+    }, { passive: true });
+    for (const t of ['pointerleave', 'pointerup', 'pointercancel'] as const) band.addEventListener(t, (e) => { if (t === 'pointerleave' || (e as PointerEvent).pointerType !== 'mouse') mx = my = -999; });
+    stage.addEventListener('click', (e) => { if (paused || reduce) return go(1); const [x, y] = local(e as unknown as PointerEvent); show(at + 1, true, x, y); });
+
+    new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen) { if (!paused) wake(); } else { cancelAnimationFrame(raf); raf = 0; } }).observe(band);
+    let w = innerWidth;
+    new ResizeObserver(() => {
+      if (first || (Math.abs(band.clientHeight - rows * cell) < cell && innerWidth === w)) return;
+      w = innerWidth; layout(); assign(); if (reduce || paused) { settle(); draw(); }
+    }).observe(band);
+
+    // start: pour in from the edges, or up from the bottom when a card was tapped
+    layout(); assign();
+    const tapped = new URLSearchParams(location.search).has('c');
+    for (let i = 0; i < N; i++) {
+      const a = Math.random() * Math.PI * 2;
+      if (tapped) { X[i] = cols / 2 + (Math.random() - 0.5) * 12; Y[i] = Math.min(rows, innerHeight / cell) + Math.random() * 30; VX[i] = Math.cos(a) * 3.2; VY[i] = -3 - Math.random() * 5; WAIT[i] = 14 + Math.random() * 40; }
+      else { X[i] = Math.random() * cols; Y[i] = Math.random() * rows; VX[i] = Math.cos(a) * 1.6; VY[i] = Math.sin(a) * 1.6; WAIT[i] = 6 + Math.random() * 34; }
+    }
+    first = false; root.classList.add('on'); ctl.hidden = false;
+    if (reduce) { settle(); draw(); } else wake();
+  }
+
+  const html = document.documentElement;
+  const start = () => document.querySelectorAll<HTMLElement>('[data-swarm]').forEach((el) => boot(el).catch(() => {}));
+  if (html.classList.contains('intro') && !html.classList.contains('reveal')) {
+    const mo = new MutationObserver(() => { if (html.classList.contains('reveal') || !html.classList.contains('intro')) { mo.disconnect(); start(); } });
+    mo.observe(html, { attributes: true, attributeFilter: ['class'] });
+  } else start();
+</script>

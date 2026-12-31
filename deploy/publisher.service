@@ -1,15 +1,23 @@
-# /etc/systemd/system/site-publisher.service
+# /etc/systemd/system/site-publisher.service (installed by deploy/install.sh)
 [Unit]
-Description=Site publish API
+Description=grahampilkington.com project form, editor and builds
 After=network-online.target
+Wants=network-online.target
 
 [Service]
 User=site
 WorkingDirectory=/home/site/site
 EnvironmentFile=/etc/site-publisher.env
-Environment=SITE_DIR=/home/site/site RELEASES=/srv/site PORT=8787
-ExecStart=/usr/bin/node publisher/server.mjs
+Environment=SITE_DIR=/home/site/site RELEASES=/srv/site PORT=8787 INTAKE_DIR=/var/lib/site-publisher/intake
+Environment=PATH=/home/site/node/bin:/usr/bin:/bin
+ExecStart=/home/site/node/bin/node publisher/server.mjs
 Restart=on-failure
+# project requests live here, readable only by the site user
+StateDirectory=site-publisher
+StateDirectoryMode=0700
+# stay out of the other sites' way
+Nice=10
+MemoryMax=1G
 NoNewPrivileges=true
 ProtectSystem=strict
 ReadWritePaths=/home/site /srv/site

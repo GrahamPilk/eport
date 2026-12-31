@@ -5,8 +5,8 @@ import { SITE } from './src/site.config.mjs';
 
 export default defineConfig({
   site: SITE.url,
-  trailingSlash: 'ignore',
-  integrations: [sitemap()],
+  trailingSlash: 'never',
+  integrations: [sitemap({ filter: (page) => !/\/(blog|start\/thanks)\/?$/.test(page) })],
   build: { inlineStylesheets: 'always' }, // one less request on first paint (NFC taps = cold mobile loads)
   markdown: { shikiConfig: { theme: 'min-light' } },
 });

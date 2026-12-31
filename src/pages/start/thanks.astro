@@ -1,0 +1,9 @@
+---
+import Page from '../../layouts/Page.astro';
+import { SITE } from '../../site.config.mjs';
+---
+<Page title="Got it. Thanks." noindex description="Your project request was sent.">
+  <p>I have your answers, and I'll reply by email.</p>
+  {SITE.booking && <p>Want to talk sooner? <a href={SITE.booking}>Pick a time for a short call</a>.</p>}
+  <p><a href="/work">See what I've built →</a></p>
+</Page>
