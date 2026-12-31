@@ -44,7 +44,7 @@ export function toEmail(data) {
 }
 
 /** Sends through Cloudflare's Email Service. Free to an address you verified in Email Routing. */
-export function cloudflareSender({ account, token, to, from = 'website@grahampilkington.com', fetchFn = fetch }) {
+export function cloudflareSender({ account, token, to, from = 'website@form.grahampilkington.com', fetchFn = fetch }) {
   if (!account || !token || !to) return null;
   return async (mail) => {
     const r = await fetchFn(`https://api.cloudflare.com/client/v4/accounts/${account}/email/sending/send`, {
