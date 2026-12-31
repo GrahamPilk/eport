@@ -84,7 +84,7 @@ test('talks to Cloudflare the way its docs say, and treats a refusal as a failur
   let call; const mk = (reply, status = 200) => cloudflareSender({ account: 'acc', token: 'tok', to: 'inbox@example.com', fetchFn: async (u, o) => { call = { u, o }; return Response.json(reply, { status }); } });
   await mk({ success: true, result: { permanent_bounces: [] } })(toEmail(checkIntake(form({})).data));
   assert.equal(call.u, 'https://api.cloudflare.com/client/v4/accounts/acc/email/sending/send'); assert.equal(call.o.headers.Authorization, 'Bearer tok');
-  const b = JSON.parse(call.o.body); assert.equal(b.to, 'inbox@example.com'); assert.equal(b.reply_to, 'test@example.com'); assert.equal(b.from.address, 'website@grahampilkington.com');
+  const b = JSON.parse(call.o.body); assert.equal(b.to, 'inbox@example.com'); assert.equal(b.reply_to, 'test@example.com'); assert.equal(b.from.address, 'website@form.grahampilkington.com');
   await assert.rejects(mk({ success: false, errors: [{ code: 1, message: 'no' }] }, 403)({}), /403/);
   await assert.rejects(mk({ success: true, result: { permanent_bounces: ['inbox@example.com'] } })({}));
 });
