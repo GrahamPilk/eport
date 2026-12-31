@@ -78,13 +78,13 @@ const { items } = Astro.props;
     const cap = root.querySelector<HTMLElement>('.cap')!, kind = root.querySelector('[data-kind]')!, detail = root.querySelector('[data-detail]')!;
     const pauseBtn = root.querySelector<HTMLButtonElement>('[data-pause]')!, say = root.querySelector<HTMLElement>('.say')!;
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let a = 0, to: number | null = null, spin = 0, front = -1, R = 300, rise = 70, raf = 0, last = 0, seen = false;
+    let a = 0, to: number | null = null, spin = 0, front = -1, R = 300, rise = 70, near = 0.6, raf = 0, last = 0, seen = false;
     let paused = still, over = false, drag: { x: number; a: number; t: number } | null = null, dragged = false;
 
     const draw = () => {
       let best = 0, bz = -2;
       li.forEach((el, i) => {
-        const t = i * gap + a, z = Math.cos(t), s = 0.6 + (z + 1) * 0.225;
+        const t = i * gap + a, z = Math.cos(t), s = near + (z + 1) * (1.05 - near) / 2;
         el.style.transform = `translate(${Math.round(Math.sin(t) * R)}px, ${Math.round(z * rise)}px) scale(${s.toFixed(3)})`;
         el.style.zIndex = String(Math.round(z * 50) + 50);
         el.toggleAttribute('data-far', z < -0.25);
@@ -141,7 +141,7 @@ const { items } = Astro.props;
       if (still) { a = to; to = null; draw(); } else wake();
     });
 
-    const size = () => { const wide = innerWidth > 760; R = Math.min(ul.clientWidth / 2 - (wide ? 100 : 36), 430); rise = wide ? 74 : 78; ul.style.setProperty('--r', R + 'px'); ul.style.setProperty('--rise', rise + 'px'); draw(); };
+    const size = () => { const wide = innerWidth > 760; R = wide ? Math.min(ul.clientWidth / 2 - 100, 430) : Math.max(ul.clientWidth / 2 - 58, 104); rise = wide ? 74 : 78; near = wide ? 0.6 : 0.5; ul.style.setProperty('--r', R + 'px'); ul.style.setProperty('--rise', rise + 'px'); draw(); };
     root.classList.add('on'); cap.hidden = false; size();
     new ResizeObserver(size).observe(root);
     new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen) wake(); else { cancelAnimationFrame(raf); raf = 0; } }).observe(root);
