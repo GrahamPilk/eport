@@ -1,0 +1,13 @@
+---
+import Page from '../layouts/Page.astro';
+import { SITE } from '../site.config.mjs';
+---
+<Page title="Privacy" description="What this site collects and why.">
+  <div class="prose">
+    <p>This site has no ads, no analytics and no tracking cookies.</p>
+    <p>If you send the project form, your answers are saved on my own server and emailed to me. I use them to reply to you and to plan the work. I don't sell them or add you to a mailing list.</p>
+    <p>If you came here by tapping one of my cards, the card's number is sent along with the form so I know where we met.</p>
+    <p>I run the server myself. It uses your IP address for a few minutes to block spam. Cloudflare delivers the email to me, so your answers pass through it.</p>
+    <p>To see or delete what you sent, email <a href={`mailto:${SITE.email}`}>{SITE.email}</a>.</p>
+  </div>
+</Page>

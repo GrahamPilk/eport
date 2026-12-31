@@ -35,7 +35,7 @@
 :root[data-theme='dark'] { --ink: #fff; --paper: #000; color-scheme: dark; }
 
 *, *::before, *::after { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; background: var(--paper); }
 body {
   margin: 0;
   background: var(--paper);
@@ -74,7 +74,16 @@ a:hover { text-decoration-thickness: 3px; }
 .sec-head { display: flex; align-items: baseline; gap: calc(var(--u) * 2); margin: 0 0 calc(var(--u) * 3); }
 .sec-head h2 { font-size: var(--step-2); line-height: 1.1; letter-spacing: -0.02em; margin: 0; }
 .sec-head .px { opacity: 1; }
-.sec-head .more { margin-left: auto; }
+.sec-head .more { margin-left: auto; white-space: nowrap; }
+
+/* ── buttons ── */
+.btn {
+  display: inline-flex; align-items: center; min-height: 48px; padding: 0 22px; font-weight: 700; text-decoration: none;
+  background: var(--ink); color: var(--paper); border: 2px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); margin: 0 4px 4px 0;
+}
+.btn:hover { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--ink); }
+.btn:active { transform: translate(4px, 4px); box-shadow: none; }
+.btn.ghost { background: var(--paper); color: var(--ink); }
 
 /* ── prose ── */
 .prose { max-width: var(--measure); }
@@ -90,6 +99,19 @@ a:hover { text-decoration-thickness: 3px; }
 .prose pre, .prose pre span { color: var(--ink) !important; }
 .prose img { border: 2px solid var(--ink); image-rendering: pixelated; }
 .prose hr { border: 0; height: 8px; background: var(--ink); -webkit-mask: var(--d50) 0 0/2px 2px; mask: var(--d50) 0 0/2px 2px; }
+
+/* ── page changes: the next page dithers in over the last one ── */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  ::view-transition-old(root) { animation: none; mix-blend-mode: normal; }
+  ::view-transition-new(root) { animation: dither-in 0.32s step-end both; mix-blend-mode: normal; -webkit-mask-size: 8px 8px; mask-size: 8px 8px; }
+}
+@keyframes dither-in {
+  0% { -webkit-mask-image: var(--d25); mask-image: var(--d25); }
+  33% { -webkit-mask-image: var(--d50); mask-image: var(--d50); }
+  66% { -webkit-mask-image: var(--d75); mask-image: var(--d75); }
+  100% { -webkit-mask-image: none; mask-image: none; }
+}
 
 /* ── entrance after intro: stepped, not smooth (1-bit motion) ── */
 @media (prefers-reduced-motion: no-preference) {

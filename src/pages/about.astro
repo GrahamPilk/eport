@@ -1,19 +1,23 @@
 ---
 import Page from '../layouts/Page.astro';
+import Background from '../components/Background.astro';
 import { SITE } from '../site.config.mjs';
 ---
-<Page title="About" kicker={SITE.location} description={`About ${SITE.name}.`}>
+<Page title="About" kicker={SITE.location} description={`About ${SITE.name}, a student at Miami University who builds apps and AI tools.`}>
   <div class="about">
     <div class="prose">
-      <p class="big">{SITE.tagline}</p>
-      <p>Placeholder bio. Two or three short paragraphs: what you do, what you're into right now, and what you'd like to be asked about. Write it like you'd say it to someone who just tapped your card.</p>
-      <p>Placeholder paragraph two. A specific detail beats an adjective: "I rebuilt my dad's lathe controller" says more than "passionate maker".</p>
+      <p class="big">I'm Graham. I study Computer Science at Miami University, graduating in May 2027, and I build and ship my own software.</p>
+      <p>I have an iPhone app on the App Store, a workout tracker on the way, and a Windows app for running AI coding agents side by side. I design them, write them, and handle the billing, privacy pages and store reviews too.</p>
+      <p>I also take on consulting work: finding the repetitive parts of a business and building AI tools or small apps to handle them. You can see <a href="/consulting">how that works</a>.</p>
+      <p>Away from the keyboard I'm usually at the gym, on a golf course, cooking, or watching Formula&nbsp;1.</p>
       <h2>Now</h2>
       <ul>
-        <li>Placeholder: what you're building this month</li>
-        <li>Placeholder: what you're learning</li>
-        <li>Placeholder: what you're reading</li>
+        <li>Getting Talos, my workout tracker, ready for the App Store</li>
+        <li>Building Sentinel Code for Windows</li>
+        <li>Taking on my first consulting projects</li>
       </ul>
+      <h2>Background</h2>
+      <Background />
     </div>
     <aside>
       <h2 class="px">Elsewhere</h2>

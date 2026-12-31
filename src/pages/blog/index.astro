@@ -4,6 +4,6 @@ import PostList from '../../components/PostList.astro';
 import { getCollection } from 'astro:content';
 const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort((a, b) => +b.data.date - +a.data.date);
 ---
-<Page title="Writing" kicker={`${posts.length} posts · RSS at /rss.xml`} description="Notes, build logs and essays.">
-  <PostList posts={posts} />
+<Page title="Writing" kicker={posts.length ? `${posts.length} posts · RSS at /rss.xml` : undefined} description="Notes, build logs and essays." noindex={posts.length === 0}>
+  {posts.length ? <PostList posts={posts} /> : <p>No posts yet.</p>}
 </Page>

@@ -1,16 +1,19 @@
 ---
 import '../styles/global.css';
 import Intro from '../components/Intro.astro';
+import { getCollection } from 'astro:content';
 import { SITE } from '../site.config.mjs';
 
-interface Props { title?: string; description?: string; intro?: boolean; type?: 'website' | 'article'; }
-const { title, description = SITE.tagline, intro = false, type = 'website' } = Astro.props;
+interface Props { title?: string; description?: string; intro?: boolean; type?: 'website' | 'article'; noindex?: boolean; }
+const { title, description = SITE.tagline, intro = false, type = 'website', noindex = false } = Astro.props;
 const fullTitle = title ? `${title} — ${SITE.name}` : `${SITE.name} — ${SITE.role}`;
-const canonical = new URL(Astro.url.pathname, Astro.site);
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const canonical = new URL(path, Astro.site);
+const hasPosts = (await getCollection('blog', ({ data }) => !data.draft)).length > 0; // no posts, no Writing link
 const nav = [
   { href: '/work', label: 'Work' },
-  { href: '/blog', label: 'Writing' },
+  { href: '/consulting', label: 'Consulting' },
+  ...(hasPosts ? [{ href: '/blog', label: 'Writing' }] : []),
   { href: '/about', label: 'About' },
 ];
 const isActive = (href: string) => path === href || path.startsWith(href + '/');
@@ -23,16 +26,26 @@ const isActive = (href: string) => path === href || path.startsWith(href + '/');
   <title>{fullTitle}</title>
   <meta name="description" content={description} />
   <link rel="canonical" href={canonical} />
+  {noindex && <meta name="robots" content="noindex" />}
   <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
   <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
   <meta property="og:type" content={type} />
   <meta property="og:title" content={fullTitle} />
   <meta property="og:description" content={description} />
   <meta property="og:url" content={canonical} />
+  <meta property="og:site_name" content={SITE.name} />
   <meta property="og:image" content={new URL('/og.png', Astro.site)} />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content={`${SITE.name}, ${SITE.role}`} />
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-  <link rel="alternate" type="application/rss+xml" title={SITE.name} href="/rss.xml" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  {path === '/' && <script is:inline type="application/ld+json" set:html={JSON.stringify({
+    '@context': 'https://schema.org', '@type': 'Person', name: SITE.name, url: SITE.url, jobTitle: SITE.role,
+    sameAs: SITE.links.filter((l) => l.href.startsWith('http')).map((l) => l.href),
+  })} />}
+  {hasPosts && <link rel="alternate" type="application/rss+xml" title={SITE.name} href="/rss.xml" />}
   <link rel="preload" href="/fonts/atkinson-hyperlegible-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="/fonts/silkscreen-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
   <script is:inline define:vars={{ intro }}>
@@ -51,8 +64,8 @@ const isActive = (href: string) => path === href || path.startsWith(href + '/');
   <a class="skip-link px" href="#main">Skip to content</a>
   {intro && <Intro />}
   <header class="site-head wrap">
-    <a class="brand" href="/" aria-label={`${SITE.name}, home`}>
-      <span class="mono px" aria-hidden="true">{SITE.short}</span>
+    <a class="brand" href="/">
+      <svg class="mono" viewBox="0 0 16 16" aria-hidden="true" shape-rendering="crispEdges"><rect width="16" height="16" /><path d="M4 5h3v1H4zM3 6h1v4H3zM5 8h2v1H5zM6 9h1v1H6zM4 10h3v1H4zM9 5h1v6H9zM10 5h3v1h-3zM12 6h1v2h-1zM10 8h2v1h-2z" /></svg>
       <span class="brand-name">{SITE.name}</span>
     </a>
     <nav aria-label="Primary">
@@ -62,8 +75,8 @@ const isActive = (href: string) => path === href || path.startsWith(href + '/');
         ))}
       </ul>
     </nav>
-    <button class="invert px" type="button" aria-pressed="false" title="Invert colours">
-      <span class="invert-ico" aria-hidden="true"></span><span class="sr-only">Invert colours</span>
+    <button class="invert px" type="button" aria-pressed="false" title="Invert colors">
+      <span class="invert-ico" aria-hidden="true"></span><span class="sr-only">Invert colors</span>
     </button>
   </header>
 
@@ -77,6 +90,7 @@ const isActive = (href: string) => path === href || path.startsWith(href + '/');
       <p class="px">© {new Date().getFullYear()} {SITE.name}</p>
       <ul class="foot-links">
         {SITE.links.map((l) => <li><a href={l.href} rel={l.href.startsWith('http') ? 'me noopener' : undefined}>{l.label}</a></li>)}
+        <li><a href="/privacy">Privacy</a></li>
       </ul>
       <p class="px foot-note">1 bit · 0 trackers · <a href="#main">Top ↑</a></p>
     </div>
@@ -88,10 +102,35 @@ const isActive = (href: string) => path === href || path.startsWith(href + '/');
       const dark = () => d.dataset.theme ? d.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
       const sync = () => b.setAttribute('aria-pressed', String(dark()));
       sync();
-      b.addEventListener('click', () => {
+      const flip = () => {
         d.dataset.theme = dark() ? 'light' : 'dark';
         try { localStorage.setItem('theme', d.dataset.theme); } catch (e) {}
-        sync(); dispatchEvent(new Event('themechange'));
+        sync();
+      };
+      // A wave of white cells in "difference" blend inverts the page outward from
+      // the button. Once it covers everything, the real theme flips underneath.
+      const B = [0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5].map((v) => (v + 0.5) / 16);
+      let busy = false;
+      b.addEventListener('click', () => {
+        if (busy) return;
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches) return flip();
+        busy = true;
+        const c = document.createElement('canvas'), g = c.getContext('2d'), S = 8;
+        const w = c.width = Math.ceil(innerWidth / S), h = c.height = Math.ceil(innerHeight / S);
+        c.className = 'wave'; c.style.width = w * S + 'px'; c.style.height = h * S + 'px'; document.body.append(c);
+        const r = b.getBoundingClientRect(), ox = (r.left + r.width / 2) / S, oy = (r.top + r.height / 2) / S;
+        const far = Math.max(...[[0, 0], [w, 0], [0, h], [w, h]].map(([x, y]) => Math.hypot(x - ox, y - oy))), edge = 14;
+        const img = g.createImageData(w, h), px = new Uint32Array(img.data.buffer);
+        let t0 = 0;
+        const tick = (t) => {
+          t0 = t0 || t;
+          const R = (t - t0) / 520 * (far + edge);
+          for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < w; x++, i++) px[i] = (R - Math.hypot(x - ox, y - oy)) / edge > B[(y & 3) * 4 + (x & 3)] ? 0xffffffff : 0;
+          g.putImageData(img, 0, 0);
+          if (R < far + edge) return requestAnimationFrame(tick);
+          flip(); c.remove(); busy = false;
+        };
+        requestAnimationFrame(tick);
       });
     })();
   </script>
@@ -104,8 +143,10 @@ const isActive = (href: string) => path === href || path.startsWith(href + '/');
     padding-block: calc(var(--u) * 2.5);
   }
   .brand { display: inline-flex; align-items: center; gap: 12px; text-decoration: none; font-weight: 700; }
-  .mono { display: grid; place-items: center; width: 32px; height: 32px; background: var(--ink); color: var(--paper); font-size: 0.8rem; letter-spacing: 0; }
-  .brand:hover .mono { background: var(--paper); color: var(--ink); outline: 2px solid var(--ink); outline-offset: -2px; }
+  .mono { width: 32px; height: 32px; fill: var(--ink); }
+  .mono path { fill: var(--paper); }
+  .brand:hover .mono { fill: var(--paper); outline: 2px solid var(--ink); outline-offset: -2px; }
+  .brand:hover .mono path { fill: var(--ink); }
   .brand-name { font-size: 1.05rem; letter-spacing: -0.01em; }
   nav ul { display: flex; gap: 4px; list-style: none; margin: 0; padding: 0; }
   nav a { display: block; padding: 10px 10px; text-decoration: none; }
@@ -114,9 +155,12 @@ const isActive = (href: string) => path === href || path.startsWith(href + '/');
   .invert { width: 44px; height: 44px; display: grid; place-items: center; background: none; border: 0; color: inherit; cursor: pointer; padding: 0; }
   .invert-ico { width: 20px; height: 20px; border: 2px solid var(--ink); background: linear-gradient(90deg, var(--ink) 50%, transparent 50%); }
   .invert:hover .invert-ico { transform: rotate(180deg); }
+  :global(.wave) { position: fixed; left: 0; top: 0; z-index: 90; max-width: none; pointer-events: none; mix-blend-mode: difference; image-rendering: pixelated; }
   @media (max-width: 560px) {
-    .brand-name { display: none; }
-    nav a { padding: 10px 8px; }
+    .brand-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    nav a { padding: 14px 7px; }
+    nav ul { gap: 0; }
+    .site-head { column-gap: 4px; }
   }
   .site-foot { margin-top: calc(var(--u) * 12); }
   .foot-grid { display: grid; grid-template-columns: 1fr auto; gap: calc(var(--u) * 2); padding-block: calc(var(--u) * 4); align-items: baseline; }

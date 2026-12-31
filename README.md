@@ -16,8 +16,11 @@ npm run build        # → dist/
 | Name, role, tagline, email, links, domain | `src/site.config.mjs` |
 | Blog posts | `src/content/blog/*.md` |
 | Projects / case studies | `src/content/work/*.md` (`order` sets position) |
+| Consulting name, logo and tagline | `agency` in `src/site.config.mjs` (one place; blank falls back to your own name) |
+| School and organizations, on/off | `BACKGROUND` in `src/site.config.mjs` |
+| Form questions | `src/intake-fields.mjs` |
 | About page copy | `src/pages/about.astro` |
-| Social preview image | `node scripts/og.cjs` (re-run after changing your name) |
+| Link preview image and phone icon | `node scripts/og.cjs` (re-run after changing your name or role) |
 | Photos → 1-bit | `npm run dither -- me.jpg public/img/me.png 640` |
 
 Post frontmatter:
@@ -39,8 +42,8 @@ draft: false
 
 ## NFC cards
 Write an NDEF **URI record** to each card: `https://grahampilkington.com/?c=01`, `?c=02`, …
-The home page shows "Card 01 · thanks for tapping". NTAG213 (144 bytes) is plenty.
-`https://` is stored as a 1-byte prefix, so keep the rest short. Lock the cards after writing (NFC Tools → "Lock tag") so nobody rewrites them.
+The home page shows "Card 01 · thanks for tapping", and the form passes the number along. NTAG213 (144 bytes) is plenty.
+Locking is permanent. Only lock a card (NFC Tools → "Lock tag") after the site is live and a tap opens it.
 
 ## Writing posts
 
@@ -62,8 +65,6 @@ Paste the output into `/etc/site-publisher.env`, add the setup key to your authe
 
 Try it locally: put the same lines in `.env`, run `npm run admin:dev`, open http://localhost:8787/admin.
 
-**Extra lock (optional, free):** Cloudflare Zero Trust → Access → add an application for `grahampilkington.com/admin*` and `/api/login`, policy "emails: your address". Then nobody can even reach the login form without a one-time code sent to your email.
-
 ### Other ways in
 1. **git push:** add a `.md` file to `src/content/blog/` and push. The GitHub webhook makes the VPS pull and rebuild.
 2. **API** (for scripts, Shortcuts, or Sentinel later):
@@ -77,46 +78,13 @@ Try it locally: put the same lines in `.env`, run `npm run admin:dev`, open http
 
 Builds land in `/srv/site/<timestamp>` and `/srv/site/current` is swapped atomically: the live site never serves a half-built folder, and the last 3 builds are kept (`ln -sfn /srv/site/<old> /srv/site/current` to roll back).
 
-## Deploy (VPS + Cloudflare)
+## The project form
+`/start` posts to `/api/intake` on the publish server. Each request is saved to `/var/lib/site-publisher/intake` (only the `site` user can read it), then emailed. If the email fails it's retried every 5 minutes. Questions live in `src/intake-fields.mjs`; the page and the server check both read that file. Test with `npm test`.
 
-### 1. Cloudflare
-1. Domain: `grahampilkington.com` (Cloudflare Registrar, DNS already on Cloudflare).
-2. DNS → add `A @ <VPS IPv4>` and `A www <VPS IPv4>` (plus `AAAA` if you have IPv6), **Proxied** (orange cloud).
-3. SSL/TLS → Overview → **Full (strict)**.
-4. SSL/TLS → Origin Server → **Create certificate** (15 years, `grahampilkington.com, *.grahampilkington.com`). Save as `origin.pem` / `origin.key`.
-5. SSL/TLS → Edge Certificates → Always Use HTTPS **on**, Min TLS 1.2, HSTS optional once things work.
-6. Speed → turn **off** Rocket Loader (it rewrites inline scripts and breaks the intro). Auto Minify is fine.
-7. Caching → Cache Rules: cache everything for `/_astro/*` and `/fonts/*`; leave `/api/*` bypassed (default).
+## Deploy
+Follow [docs/launch.md](docs/launch.md). The server also runs other sites, so **never copy anything over `/etc/caddy/Caddyfile`**. `deploy/install.sh` adds one import line, checks the other sites before and after, and undoes itself if anything changes.
 
-### 1b. Email (free)
-Cloudflare → Email → Email Routing: forward `hello@grahampilkington.com` to your real inbox. That's the address the site shows.
-
-### 2. VPS (Debian/Ubuntu)
-```bash
-# as root
-apt install -y caddy git
-curl -fsSL https://deb.nodesource.com/setup_22.x | bash - && apt install -y nodejs
-adduser --disabled-password site && mkdir -p /srv/site && chown site /srv/site
-mkdir -p /etc/caddy/certs   # put origin.pem + origin.key here, chmod 600, chown caddy
-
-# as site
-su - site
-git clone https://github.com/GrahamPilk/eport.git site && cd site && npm ci
-# (for GIT_SYNC=1 add a deploy key with write access: GitHub repo → Settings → Deploy keys)
-
-# as root again
-cp deploy/Caddyfile /etc/caddy/Caddyfile
-npm run admin:setup   # then paste its output into /etc/site-publisher.env and chmod 600 it
-cp deploy/publisher.service /etc/systemd/system/site-publisher.service
-systemctl daemon-reload && systemctl enable --now site-publisher caddy
-curl -X POST -H "Authorization: Bearer <token>" localhost:8787/api/rebuild   # first build
-```
-Firewall: allow 22, 80, 443 only. Optional hardening: only accept 443 from [Cloudflare IP ranges](https://www.cloudflare.com/ips/).
-
-### 3. GitHub webhook (for git-push publishing)
-Repo → Settings → Webhooks → Add: `https://grahampilkington.com/api/github`, content type `application/json`, secret = `GITHUB_WEBHOOK_SECRET`, "Just the push event".
-
-`deploy/nginx.conf` is there if you prefer Nginx over Caddy.
+**Anything merged to `main` goes live within about 5 minutes** (`AUTO_PULL=1` in `/etc/site-publisher.env`). Changes to `deploy/` need the script run again.
 
 ## Design rules (keep it from looking generic)
 - Only `--ink` and `--paper`. No opacity, no shadows except hard 1-bit offsets, no gradients except dither masks (`.d25 .d50 .d75`).

@@ -25,6 +25,8 @@ const work = defineCollection({
     url: z.string().url().optional(),
     repo: z.string().url().optional(),
     appStore: z.string().url().optional(),
+    status: z.string().optional(),
+    mark: z.string().startsWith('/').optional(), // single-colour PNG/SVG in public/, used as a mask
     order: z.number().default(100),
     featured: z.boolean().default(true),
   }),
