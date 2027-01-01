@@ -120,7 +120,7 @@ export function tool(root, set, { sneak, store } = {}) {
       const r = rows.find((x) => x.s.id === m.section && x.k === m.item), b = el('button', { type: 'button', 'aria-pressed': 'false' }, m.label);
       b.onclick = () => { if (b.getAttribute('aria-pressed') === 'true') return undo(r); Object.assign(r.it, r.it.was, m.set); r.t.textContent = r.it.text; recheck(); sync(); r.row.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); r.row.classList.remove('flash'); void r.row.offsetWidth; r.row.classList.add('flash'); const bad = r.res.problems[0]?.near; if (bad && r.res.problems[0].code !== 'out') light([[bad.from, bad.to]]); };
       btns.push([b, r, m]); return b;
-    })));
+    })), el('p', {}, 'It checks quotes, numbers, due dates and parts someone asked to cut. It won’t catch a wrong name or a changed meaning, so a person still approves every line.'));
   }
   right.addEventListener('input', sync);
   const tog = el('button', { type: 'button', className: 'toggle', 'aria-expanded': 'false' }, 'Transcript', el('span', {}, 'Show')); tog.onclick = () => { const o = words.classList.toggle('open'); tog.setAttribute('aria-expanded', String(o)); tog.lastChild.textContent = o ? 'Hide' : 'Show'; };
