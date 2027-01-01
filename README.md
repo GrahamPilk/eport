@@ -16,7 +16,7 @@ npm run build        # → dist/
 | Name, role, tagline, email, links, domain | `src/site.config.mjs` |
 | Blog posts | `src/content/blog/*.md` |
 | Projects / case studies | `src/content/work/*.md` (`order` sets position) |
-| Consulting name, logo and tagline | `agency` in `src/site.config.mjs` (one place; blank falls back to your own name) |
+| Separate consulting name, logo and tagline (off) | `agency` in `src/site.config.mjs` (one place; blank means your own name) |
 | Jobs and student work, on/off | `EXPERIENCE` in `src/site.config.mjs` |
 | School, clubs and awards, on/off | `BACKGROUND` in `src/site.config.mjs` |
 | Form questions | `src/intake-fields.mjs` |
