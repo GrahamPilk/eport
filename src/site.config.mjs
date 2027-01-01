@@ -1,5 +1,5 @@
 // Everything personal lives here.
-const email = 'graham@grahampilkington.com'; // needs Cloudflare Email Routing before launch (see docs/launch.md)
+const email = 'hello@grahampilkington.com'; // needs a forwarding rule in Cloudflare (see docs/launch.md)
 
 export const SITE = {
   url: 'https://grahampilkington.com',
