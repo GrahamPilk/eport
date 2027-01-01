@@ -33,6 +33,7 @@
 .sneak{border-bottom:2px solid var(--ink);padding:16px 20px}
 .sneak b{display:block;margin-bottom:10px}
 .sneak div{display:flex;flex-wrap:wrap;gap:8px}
+.sneak p{margin:12px 0 0;font-size:15px;line-height:1.45;max-width:62ch}
 .sneak button{background:var(--paper);border:2px solid var(--ink);min-height:44px;padding:0 14px;text-align:left}
 .sneak button:hover,.sneak button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
 .sec{padding:22px 20px 6px}

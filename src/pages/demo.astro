@@ -7,7 +7,7 @@ const checks = [
   { t: 'Quotes', d: 'Every quote has to match the recording word for word.' },
   { t: 'Numbers', d: 'Each one has to be in the part the line points to. If the speaker corrected it, only the correction passes.' },
   { t: 'Deadlines', d: 'If the day moved during the call, the last one they said counts.' },
-  { t: '“Can you cut that?”', d: 'When someone asks for a part to be cut or kept private, it stays out of every draft.' },
+  { t: '“Can you cut that?”', d: 'Any draft that points to a part someone asked to cut, or uses a distinctive word from it, is held back. Listen again before you publish anything sensitive.' },
   { t: 'Clips', d: 'Each runs 8 to 60 seconds and never crosses a part someone asked to cut.' },
 ];
 const yours = [
@@ -17,7 +17,7 @@ const yours = [
   { t: 'Your call', d: 'Nothing is posted or sent. You approve the drafts, then copy them out.' },
 ];
 ---
-<Base title="Demo: drafts you can check against the recording" description="A working tool on made-up samples. Press a time to hear where a line came from, or try to sneak a mistake past it.">
+<Base title="Demo: drafts you can check against the recording" description="A working tool on made-up samples. Press a time to hear where a line came from, or try to sneak a wrong quote or number past it.">
   <div class="wrap">
     <h1>Drafts you can check against the recording</h1>
     <p class="lead">AI turned two recordings into drafts. Press a time to hear where a line came from, or change the words and watch the checks run again.</p>
@@ -32,7 +32,7 @@ const yours = [
     <section aria-labelledby="d-checks">
       <h2 id="d-checks">What gets checked</h2>
       <dl>{checks.map((c) => <div><dt>{c.t}</dt><dd>{c.d}</dd></div>)}</dl>
-      <p class="after">The checks can’t tell you if a summary is fair. That’s why every line links to its moment, and a person approves each one.</p>
+      <p class="after">The checks can’t tell you if a summary is fair, and they won’t catch a wrong name or a wrong day typed into a sentence. That’s why every line links to its moment, and a person approves each one.</p>
     </section>
 
     <section aria-labelledby="d-yours">
