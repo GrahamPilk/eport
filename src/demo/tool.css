@@ -1,0 +1,81 @@
+/* The review tool. The website uses this file too, so it only styles what the tool draws. */
+:where(.tabs,.tool),:where(.tabs,.tool) *{box-sizing:border-box;min-width:0}
+:where(.tabs,.tool) button{font:inherit;color:inherit;cursor:pointer}
+.tool .btn:disabled{background:var(--paper);color:var(--ink);box-shadow:none;border-style:dashed;cursor:default;transform:none}
+.tool{--dots:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4'%3E%3Crect width='2' height='2'/%3E%3Crect x='2' y='2' width='2' height='2'/%3E%3C/svg%3E")}
+.tabs{display:flex;gap:0}
+.tabs button{background:var(--paper);border:2px solid var(--ink);border-bottom:0;min-height:50px;padding:0 20px;font-weight:700}
+.tabs button+button{margin-left:-2px}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--paper)}
+
+.tool{border:2px solid var(--ink);display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
+.left{border-right:2px solid var(--ink)}
+.stick{position:sticky;top:0}
+.player{padding:16px;border-bottom:2px solid var(--ink);background:var(--paper)}
+.player .row{display:flex;gap:14px;align-items:center}
+.play{width:52px;height:52px;flex:none;background:var(--ink);border:0;display:grid;place-items:center}
+.play svg{width:22px;height:22px;fill:var(--paper)}
+.name{font-weight:700;line-height:1.25}.time{font-size:15px}
+.player canvas{display:block;width:100%;height:56px;margin-top:12px;cursor:pointer;touch-action:manipulation}
+.words{height:min(600px,calc(100vh - 190px));overflow-y:auto;padding:4px 16px 20px;overscroll-behavior:contain}
+.words h4{margin:16px 0 2px;font-size:15px}
+.words p{margin:0}
+.w{cursor:pointer}.w:hover{text-decoration:underline}
+.w.on{background:var(--ink);color:var(--paper);box-shadow:3px 0 0 var(--ink),-3px 0 0 var(--ink)}
+.w.src{text-decoration:underline;text-decoration-thickness:4px;text-underline-offset:4px;text-decoration-skip-ink:none}
+.cut{margin:16px 0;border:2px solid var(--ink)}
+.cut .hide{height:54px;background:var(--ink);-webkit-mask:var(--dots);mask:var(--dots)}
+.cut .say{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:8px 12px}
+.cut .say button{background:none;border:0;text-decoration:underline;min-height:44px;padding:0 4px;flex:none}
+.cut .body{padding:0 12px 12px}
+.toggle{display:none}
+
+.sneak{border-bottom:2px solid var(--ink);padding:16px 20px}
+.sneak b{display:block;margin-bottom:10px}
+.sneak div{display:flex;flex-wrap:wrap;gap:8px}
+.sneak button{background:var(--paper);border:2px solid var(--ink);min-height:44px;padding:0 14px;text-align:left}
+.sneak button:hover,.sneak button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.sec{padding:22px 20px 6px}
+.sec h3{font-size:20px;letter-spacing:-.01em;margin:0 0 8px}
+.item{display:grid;grid-template-columns:32px minmax(0,1fr);gap:12px;padding:12px 0;border-top:1px solid var(--ink)}
+.tick{width:32px;height:32px;border:2px solid var(--ink);background:var(--paper);padding:0;display:grid;place-items:center;position:relative}
+.tick::after{content:"";position:absolute;inset:-8px}
+.tick svg{width:20px;height:20px;fill:none;stroke:var(--paper);stroke-width:3}
+.tick[aria-checked=true]{background:var(--ink)}
+.edit{outline-offset:4px;border-bottom:1px dashed transparent;white-space:pre-wrap;overflow-wrap:break-word}
+.edit:hover{border-bottom-color:currentColor}
+.edit:focus{outline:2px solid currentColor}
+.quote .edit.t{font-size:22px;line-height:1.3;letter-spacing:-.01em}
+.clip .t{font-weight:700;font-size:19px;line-height:1.3}.clip .p{margin-top:4px}
+.chapter .main{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
+.meta{display:flex;flex-wrap:wrap;gap:6px 8px;margin-top:6px;align-items:center;font-size:15px}
+.chapter .meta{margin:0;order:-1}
+.at{background:none;border:0;padding:0;min-height:32px;display:inline-flex;align-items:center;gap:6px;font-size:15px;text-decoration:underline;text-underline-offset:3px;position:relative}
+.at::after{content:"";position:absolute;inset:-6px -4px}
+.at svg{width:10px;height:10px;fill:currentColor}
+.at:hover{text-decoration-thickness:3px}
+.tag{border:1px solid currentColor;padding:1px 8px}
+.held{background:var(--ink);color:var(--paper);margin-inline:-20px;padding-inline:20px;border-top-color:var(--ink)}
+.held+.item{border-top-color:transparent}
+.held .tick{background:var(--ink);border-color:var(--paper)}
+.held .tick svg{stroke:var(--paper)}
+.why{margin-top:10px;border-top:2px dotted currentColor;padding-top:10px}
+.why b{display:block}.why p{margin:2px 0 0}.why mark{background:var(--paper);color:var(--ink);padding:0 4px}
+.why button{background:var(--ink);color:var(--paper);border:2px solid var(--paper);min-height:44px;padding:0 14px;margin-top:10px}
+.held :focus-visible{outline-color:var(--paper)}
+.bar{position:sticky;bottom:0;background:var(--paper);border-top:2px solid var(--ink);margin-top:16px;padding:12px 20px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}
+.bar p{margin:0;font-weight:700}.bar div{display:flex;gap:8px;flex-wrap:wrap}
+.bar .btn{min-height:44px;padding:0 14px}
+
+@media(max-width:860px){
+ .tool{display:block}.left,.stick{display:contents}
+ .player{position:sticky;top:0;z-index:5;padding:10px 12px}
+ .player .row{gap:12px}.play{width:44px;height:44px}.player canvas{height:36px;margin-top:8px}
+ .toggle{display:flex;width:100%;min-height:48px;align-items:center;justify-content:space-between;background:var(--paper);border:0;border-bottom:2px solid var(--ink);padding:0 12px;font-weight:700}
+ .words{display:none;height:340px;border-bottom:2px solid var(--ink);padding-inline:12px}.words.open{display:block}
+ .sneak,.sec{padding-inline:12px}.sneak button{flex:1 1 100%}
+ .held{margin-inline:-12px;padding-inline:12px}
+ .bar{padding:10px 12px;flex-wrap:nowrap;gap:8px}.bar p{flex:1;font-size:15px;line-height:1.25}.bar div{flex:none;flex-wrap:nowrap;gap:4px}.bar .btn{font-size:15px;padding:0 12px}.wide{display:none}
+ .tabs button{flex:1 1 auto;padding:0 8px}
+}
+@media(prefers-reduced-motion:no-preference){.item.flash{animation:f .5s steps(4,end)}@keyframes f{0%{transform:translateX(-8px)}50%{transform:translateX(8px)}}}
