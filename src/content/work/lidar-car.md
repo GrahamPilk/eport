@@ -21,9 +21,12 @@ A self-driving car has to decide when to turn, when to brake and how to get past
 - Races with one to eight cars, where each car sees the others only as laser returns
 - A live window that draws the scan and the reason behind each decision
 - Tests that send a car around every track for three clean laps, and a race runner that fails if any car crashes
+- A study of 720 simulated races to see what causes crashes
+
+Then I used the simulator to tune the car. The best settings made laps 14% faster on two tracks (21.8 seconds down to 18.8), with no crashes in 60 check runs on a noisier sensor.
 
 The brain never sees the simulator's own data. That way a real sensor and motor could replace the simulated ones later.
 
 ## What it shows
 
-I can break a hard problem into parts, test each one, and use AI tools to build it without losing track of how it works.
+I can break a hard problem into parts, test each one, and measure whether a change made things better instead of guessing.

@@ -174,7 +174,7 @@ const { items } = Astro.props;
       ul.style.setProperty('--r', R + 'px'); ul.style.setProperty('--rise', rise + 'px');
       // room for the longest caption, so the page below doesn't move as the ring turns
       say.style.minHeight = ''; let tall = 0;
-      li.forEach((_, i) => { caption(i); tall = Math.max(tall, say.offsetHeight); });
+      li.forEach((_, i) => { caption(i); tall = Math.max(tall, Math.ceil(say.getBoundingClientRect().height)); });
       say.style.minHeight = tall + 'px'; front = -1; draw();
     };
     root.classList.add('on'); cap.hidden = false; size();
