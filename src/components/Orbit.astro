@@ -2,7 +2,13 @@
 // Past work on a slowly revolving ring. Drag it, use the arrows, or pause it.
 // Own products show their real marks. Other organizations are set in this site's
 // own type, never their logos, and each one says what it really was.
-interface Item { name: string; kind: string; detail: string; href?: string; mark?: string; }
+// On phones the tiles are too small for names, so they show only the mark or a plain
+// icon and the name moves into the caption.
+interface Item { name: string; kind: string; detail: string; href?: string; mark?: string; icon?: string; }
+const ICONS: Record<string, string> = {
+  cap: 'M7 2h2v1H7zM5 3h6v1H5zM3 4h10v1H3zM1 5h14v1H1zM3 6h10v1H3zM5 7h6v1H5zM7 8h2v1H7zM4 8h1v3H4zM11 8h1v3h-1zM5 11h6v1H5zM14 6h1v5h-1z',
+  people: 'M4 3h2v1H4zM3 4h4v2H3zM4 6h2v1H4zM2 8h6v1H2zM1 9h8v4H1zM10 4h2v1h-2zM9 5h4v2H9zM10 7h2v1h-2zM10 9h4v1h-4zM10 10h5v3h-5z',
+};
 interface Props { items: Item[]; }
 const { items } = Astro.props;
 ---
@@ -12,6 +18,7 @@ const { items } = Astro.props;
       <li>
         <div class="tile">
           {it.mark && <span class="mark" style={`--m:url(${it.mark})`} aria-hidden="true"></span>}
+          {!it.mark && <svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d={ICONS[it.icon ?? 'people']} /></svg>}
           <strong class:list={{ long: it.name.length > 16 }}>{it.name}</strong>
         </div>
         <p class="more"><span class="px">{it.kind}</span> {it.detail}{it.href && <> <a href={it.href}>More on {it.name}</a></>}</p>
@@ -19,7 +26,7 @@ const { items } = Astro.props;
     ))}
   </ul>
   <div class="cap" hidden>
-    <div class="say"><p class="px" data-kind></p><p data-detail></p></div>
+    <div class="say"><p class="px" data-kind></p><p class="name" data-name></p><p data-detail></p></div>
     <div class="ctl">
       <button type="button" data-prev aria-label="Previous"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M6 1h2v2H6zM4 3h2v2H4zM2 4h2v2H2zM4 5h2v2H4zM6 7h2v2H6z" /></svg></button>
       <button type="button" data-pause aria-label="Pause the carousel" aria-pressed="false"><svg viewBox="0 0 10 10" aria-hidden="true"><path class="ii" d="M2 1h2v8H2zM6 1h2v8H6z" /><path class="go" d="M2 1h2v8H2zM4 2h2v6H4zM6 4h2v2H6z" /></svg></button>
@@ -34,18 +41,20 @@ const { items } = Astro.props;
   .tile strong { font-size: 1.45rem; line-height: 1.1; letter-spacing: -0.02em; }
   .tile strong.long { font-size: 1.2rem; }
   .mark { width: 44px; height: 44px; background: currentColor; -webkit-mask: var(--m) center/contain no-repeat; mask: var(--m) center/contain no-repeat; }
+  .icon { display: none; width: 44px; height: 44px; fill: currentColor; shape-rendering: crispEdges; }
   .more { margin: 8px 0 0; }
   .more .px { display: block; }
 
   /* once the script runs */
   .orbit.on { border: 2px solid var(--ink); }
-  .on ul { display: block; position: relative; height: 340px; overflow: hidden; touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; }
+  /* --t: tile width. The script sizes the ring from it. */
+  .on ul { --t: clamp(156px, 18vw, 208px); --mid: calc(50% - 17px); display: block; position: relative; height: 372px; overflow: hidden; touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; }
   .on ul:active { cursor: grabbing; }
   .on ul::before { /* the track */
-    content: ''; position: absolute; left: 50%; top: 50%; width: calc(var(--r) * 2); height: calc(var(--rise) * 2); transform: translate(-50%, -50%);
+    content: ''; position: absolute; left: 50%; top: var(--mid); width: calc(var(--r) * 2); height: calc(var(--rise) * 2); transform: translate(-50%, -50%);
     border: 4px solid var(--ink); border-radius: 50%; -webkit-mask: var(--d50) 0 0/4px 4px; mask: var(--d50) 0 0/4px 4px;
   }
-  .on li { position: absolute; left: 50%; top: 50%; width: 208px; margin: -68px 0 0 -104px; will-change: transform; }
+  .on li { position: absolute; left: 50%; top: var(--mid); width: var(--t); margin: -68px 0 0 calc(var(--t) / -2); will-change: transform; }
   .on .tile { height: 136px; }
   .on .more { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); margin: 0; }
   .on li[data-far] .tile { position: relative; }
@@ -54,20 +63,29 @@ const { items } = Astro.props;
   .cap { display: flex; align-items: center; justify-content: space-between; gap: 16px; border-top: 2px solid var(--ink); padding: 12px 8px 12px 16px; min-height: 92px; }
   .cap[hidden] { display: none; }
   .cap p { margin: 0; }
+  .name { display: none; }
   .ctl { display: flex; flex: none; }
   button { width: 44px; height: 44px; display: grid; place-items: center; background: none; border: 0; padding: 0; color: inherit; cursor: pointer; }
   button[hidden] { display: none; }
   button svg { width: 20px; height: 20px; fill: currentColor; shape-rendering: crispEdges; }
-  button:hover { background: var(--ink); color: var(--paper); }
+  button:active { background: var(--ink); color: var(--paper); }
+  @media (hover: hover) { button:hover { background: var(--ink); color: var(--paper); } }
   .go, button[aria-pressed='true'] .ii { display: none; }
   button[aria-pressed='true'] .go { display: block; }
   @media (max-width: 760px) {
-    .on ul { height: 300px; }
-    .on li { width: 148px; margin: -56px 0 0 -74px; }
-    .on .tile { height: 112px; min-height: 0; }
-    .on .tile strong { font-size: 1.05rem; } .on .tile strong.long { font-size: 0.95rem; }
-    .mark { width: 36px; height: 36px; }
-    .cap { flex-wrap: wrap; gap: 4px 16px; } .say { flex: 1 1 100%; min-height: 76px; } .ctl { margin-left: -8px; }
+    .on ul { --t: clamp(72px, 26.5vw - 8px, 108px); --mid: calc(50% - var(--t) / 8); height: calc(var(--t) * 2.63 + 32px); }
+    .on li { margin-top: calc(var(--t) / -2); }
+    .on .tile { height: var(--t); min-height: 0; padding: 0; }
+    .on .tile strong { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .on .mark, .on .icon { display: block; width: 56%; height: 56%; }
+    .cap { display: block; padding: 0; }
+    .say { padding: 14px 16px 16px; }
+    .name { display: block; font-weight: 700; font-size: var(--step-1); line-height: 1.25; letter-spacing: -0.015em; }
+    .say [data-detail] { margin-top: 6px; }
+    .say :global(a) { display: block; width: fit-content; padding-block: 10px 8px; margin-bottom: -8px; }
+    .ctl { border-top: 2px solid var(--ink); }
+    .ctl button { flex: 1; width: auto; height: 52px; }
+    .ctl button + button { border-left: 2px solid var(--ink); }
   }
 </style>
 
@@ -75,16 +93,16 @@ const { items } = Astro.props;
   for (const root of document.querySelectorAll<HTMLElement>('[data-orbit]')) {
     const ul = root.querySelector('ul')!, li = [...ul.children] as HTMLElement[], n = li.length, gap = (Math.PI * 2) / n;
     if (n < 3) continue; // two tiles don't make a ring
-    const cap = root.querySelector<HTMLElement>('.cap')!, kind = root.querySelector('[data-kind]')!, detail = root.querySelector('[data-detail]')!;
+    const cap = root.querySelector<HTMLElement>('.cap')!, kind = root.querySelector('[data-kind]')!, detail = root.querySelector('[data-detail]')!, name = root.querySelector('[data-name]')!;
     const pauseBtn = root.querySelector<HTMLButtonElement>('[data-pause]')!, say = root.querySelector<HTMLElement>('.say')!;
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let a = 0, to: number | null = null, spin = 0, front = -1, R = 300, rise = 70, near = 0.6, raf = 0, last = 0, seen = false;
+    let a = 0, to: number | null = null, spin = 0, front = -1, R = 300, rise = 70, top = 1.05, raf = 0, last = 0, seen = false;
     let paused = still, over = false, drag: { x: number; a: number; t: number } | null = null, dragged = false;
 
     const draw = () => {
       let best = 0, bz = -2;
       li.forEach((el, i) => {
-        const t = i * gap + a, z = Math.cos(t), s = near + (z + 1) * (1.05 - near) / 2;
+        const t = i * gap + a, z = Math.cos(t), s = 0.5 + (z + 1) * (top - 0.5) / 2;
         el.style.transform = `translate(${Math.round(Math.sin(t) * R)}px, ${Math.round(z * rise)}px) scale(${s.toFixed(3)})`;
         el.style.zIndex = String(Math.round(z * 50) + 50);
         el.toggleAttribute('data-far', z < -0.25);
@@ -93,8 +111,12 @@ const { items } = Astro.props;
       if (best === front) return;
       front = best;
       li.forEach((el, i) => el.toggleAttribute('data-front', i === best));
-      const m = li[best].querySelector('.more')!;
+      caption(best);
+    };
+    const caption = (i: number) => {
+      const m = li[i].querySelector('.more')!;
       kind.textContent = m.querySelector('.px')!.textContent;
+      name.textContent = li[i].querySelector('strong')!.textContent;
       detail.replaceChildren(...[...m.childNodes].slice(1).map((c) => c.cloneNode(true)));
     };
     const frame = (now: number) => {
@@ -141,8 +163,21 @@ const { items } = Astro.props;
       if (still) { a = to; to = null; draw(); } else wake();
     });
 
-    const size = () => { const wide = innerWidth > 760; R = wide ? Math.min(ul.clientWidth / 2 - 100, 430) : Math.max(ul.clientWidth / 2 - 58, 104); rise = wide ? 74 : 78; near = wide ? 0.6 : 0.5; ul.style.setProperty('--r', R + 'px'); ul.style.setProperty('--rise', rise + 'px'); draw(); };
+    let width = 0;
+    const size = () => {
+      if (root.clientWidth === width) return;
+      width = root.clientWidth;
+      // R and rise are set so no tile ever covers another, at any point of the turn
+      const wide = innerWidth > 760, w = ul.clientWidth, t = li[0].offsetWidth;
+      R = Math.min(w / 2 - t * 0.45 - 6, wide ? 430 : 190); rise = wide ? 116 : t * 0.94; top = wide ? 1.05 : 1;
+      ul.style.setProperty('--r', R + 'px'); ul.style.setProperty('--rise', rise + 'px');
+      // room for the longest caption, so the page below doesn't move as the ring turns
+      say.style.minHeight = ''; let tall = 0;
+      li.forEach((_, i) => { caption(i); tall = Math.max(tall, say.offsetHeight); });
+      say.style.minHeight = tall + 'px'; front = -1; draw();
+    };
     root.classList.add('on'); cap.hidden = false; size();
+    document.fonts?.ready.then(() => { width = 0; size(); }); // captions measure differently in the real font
     new ResizeObserver(size).observe(root);
     new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen) wake(); else { cancelAnimationFrame(raf); raf = 0; } }).observe(root);
   }

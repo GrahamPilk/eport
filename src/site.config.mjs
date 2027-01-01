@@ -36,12 +36,14 @@ if (SITE.agency.youtube) SITE.links.splice(2, 0, { label: 'YouTube', href: SITE.
 export const BACKGROUND = [
   {
     name: 'Miami University',
+    icon: 'cap', // plain drawing used on phones, not anyone's logo: 'cap' or 'people'
     kind: 'School',
     detail: 'Computer Science, graduating May 2027.',
     show: true,
   },
   {
     name: 'Miami Business Consulting',
+    icon: 'people',
     kind: 'Student consulting',
     detail: "Miami's student-run consulting group. I was tech lead on an AI agent project.",
     show: true,

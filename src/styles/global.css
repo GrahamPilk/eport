@@ -14,6 +14,7 @@
   --gutter: clamp(16px, 4vw, 40px);
   --max: 1120px;
   --measure: 66ch;
+  --sec: clamp(56px, 9vw, 80px); /* space between page sections */
   --body: 'Atkinson', ui-sans-serif, system-ui, sans-serif;
   --pixel: 'Silkscreen', ui-monospace, monospace;
   --mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
@@ -51,7 +52,7 @@ img, svg, canvas { display: block; max-width: 100%; }
 ::selection { background: var(--ink); color: var(--paper); }
 
 a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
-a:hover { text-decoration-thickness: 3px; }
+@media (hover: hover) { a:hover { text-decoration-thickness: 3px; } }
 :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
 
 .wrap { width: 100%; max-width: calc(var(--max) + var(--gutter) * 2); margin-inline: auto; padding-inline: var(--gutter); }
@@ -74,16 +75,27 @@ a:hover { text-decoration-thickness: 3px; }
 .sec-head { display: flex; align-items: baseline; gap: calc(var(--u) * 2); margin: 0 0 calc(var(--u) * 3); }
 .sec-head h2 { font-size: var(--step-2); line-height: 1.1; letter-spacing: -0.02em; margin: 0; }
 .sec-head .px { opacity: 1; }
-.sec-head .more { margin-left: auto; white-space: nowrap; }
+.sec-head .more { margin-left: auto; white-space: nowrap; padding-block: 14px; margin-block: -14px; }
+@media (max-width: 400px) { .sec-head { gap: 10px; } }
+@media (max-width: 340px) { .sec-head > .px:first-child { display: none; } }
 
 /* ── buttons ── */
 .btn {
   display: inline-flex; align-items: center; min-height: 48px; padding: 0 22px; font-weight: 700; text-decoration: none;
   background: var(--ink); color: var(--paper); border: 2px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); margin: 0 4px 4px 0;
 }
-.btn:hover { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--ink); }
-.btn:active { transform: translate(4px, 4px); box-shadow: none; }
+/* a sliver of paper keeps a solid button and its shadow from reading as one ragged shape */
+.btn:not(.ghost) { box-shadow: 2px 2px 0 var(--paper), 4px 4px 0 var(--ink); }
 .btn.ghost { background: var(--paper); color: var(--ink); }
+@media (hover: hover) { .btn:hover, .btn:not(.ghost):hover { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--ink); } }
+.btn:active, .btn:not(.ghost):active { transform: translate(4px, 4px); box-shadow: none; }
+
+/* a row of buttons: side by side when they fit, full width and stacked when they don't */
+.cta { display: flex; flex-wrap: wrap; gap: 12px; }
+@media (max-width: 560px) { .cta .btn { flex: 1 1 auto; justify-content: center; padding-inline: 14px; } }
+
+/* a link on its own line, tall enough for a thumb */
+.tap { display: inline-block; padding-block: 10px; }
 
 /* ── prose ── */
 .prose { max-width: var(--measure); }
@@ -115,6 +127,7 @@ a:hover { text-decoration-thickness: 3px; }
 
 /* ── entrance after intro: stepped, not smooth (1-bit motion) ── */
 @media (prefers-reduced-motion: no-preference) {
-  html.reveal [data-rv] { animation: rv 0.42s steps(4, end) both; animation-delay: calc(var(--i, 0) * 70ms); }
+  html.reveal [data-rv] { animation: rv 0.42s steps(4, end) backwards; animation-delay: calc(var(--i, 0) * 70ms); }
 }
-@keyframes rv { from { transform: translateY(12px); clip-path: inset(0 0 100% 0); } to { transform: none; clip-path: inset(0); } }
+/* the clip reaches past the box so it never trims a letter's tail or a button's shadow */
+@keyframes rv { from { transform: translateY(12px); clip-path: inset(0 -8px 100% -8px); } to { transform: none; clip-path: inset(0 -8px -16px -8px); } }

@@ -15,4 +15,5 @@ const { title, kicker, description, type, noindex } = Astro.props;
   .page-head { padding-block: calc(var(--u) * 6) calc(var(--u) * 5); }
   .page-head h1 { font-size: var(--step-4); line-height: 0.98; letter-spacing: -0.04em; margin: 8px 0 0; max-width: 18ch; }
   .page-head .px { margin: 0; }
+  @media (max-width: 560px) { .page-head { padding-block: calc(var(--u) * 3) calc(var(--u) * 4); } }
 </style>

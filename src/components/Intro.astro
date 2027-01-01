@@ -40,7 +40,7 @@ const year = new Date().getFullYear();
   let cols, rows, img, px, mask, dist, maxR, t0 = 0, skipAt = 0, frozen = 0, done = false;
 
   function layout() {
-    const cell = innerWidth < 640 ? 4 : 5;
+    const cell = innerWidth < 640 ? 3 : 5;
     cols = Math.ceil(innerWidth / cell); rows = Math.ceil(innerHeight / cell);
     cv.width = cols; cv.height = rows;
     img = ctx.createImageData(cols, rows); px = new Uint32Array(img.data.buffer);
@@ -54,13 +54,19 @@ const year = new Date().getFullYear();
     const c = o.getContext('2d'), name = el.dataset.name.toUpperCase(), sub = el.dataset.sub.toUpperCase();
     c.font = '8px Silkscreen, monospace';
     const w8 = c.measureText(name).width || name.length * 6;
-    const fs = Math.max(8, Math.min(Math.floor((cols * 0.84) / w8) * 8, Math.floor(rows * 0.16 / 8) * 8));
+    const cap = Math.floor(rows * 0.16 / 8) * 8, size = (w) => Math.min(Math.floor((cols * 0.9) / w) * 8, cap);
+    let fs = Math.max(8, size(w8)), lines = [name];
+    // upright screens: one word per line when that lets the name be bigger
+    const words = name.split(' '), tall = size(Math.max(...words.map((w) => c.measureText(w).width)));
+    if (rows > cols && tall > fs) { fs = tall; lines = words; }
     c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#000';
-    c.font = fs + 'px Silkscreen, monospace'; c.fillText(name, cols / 2, rows * 0.46);
+    c.font = fs + 'px Silkscreen, monospace';
+    const end = rows * 0.46 + (lines.length - 1) * fs * 0.45; // middle of the last line
+    lines.forEach((l, i) => c.fillText(l, cols / 2, end - (lines.length - 1 - i) * fs * 0.9));
     c.font = '8px Silkscreen, monospace';
     // the subline only renders if it fits (8 cells is the smallest crisp size); otherwise fall back to the year
     const line = [sub, sub.split(' — ').pop()].find((s) => c.measureText(s).width < cols * 0.9);
-    if (line) c.fillText(line, cols / 2, rows * 0.46 + fs * 0.62 + 6);
+    if (line) c.fillText(line, cols / 2, end + fs * 0.62 + 6);
     const a = c.getImageData(0, 0, cols, rows).data;
     mask = new Uint8Array(cols * rows);
     for (let i = 0; i < mask.length; i++) mask[i] = a[i * 4 + 3] > 110 ? 1 : 0;
@@ -99,6 +105,7 @@ const year = new Date().getFullYear();
     if (done) return; done = true;
     try { sessionStorage.setItem('intro', '1'); } catch (e) {}
     root.classList.remove('intro'); root.classList.add('reveal');
+    setTimeout(() => root.classList.remove('reveal'), 1200); // Safari can leave the last step of the reveal half clipped
     el.remove();
     removeEventListener('keydown', skip); removeEventListener('wheel', skip);
   }

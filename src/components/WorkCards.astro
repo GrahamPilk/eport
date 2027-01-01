@@ -36,9 +36,13 @@ const H = `h${level}`;
   .arrow { margin-left: auto; font-size: var(--step-2); line-height: 1; }
   p { margin: 12px 0 0; max-width: 46ch; }
   p.px { margin-top: auto; padding-top: 16px; }
-  a:hover, a:focus-visible { box-shadow: 6px 6px 0 var(--ink); }
-  a:hover .pic, a:focus-visible .pic { filter: invert(1); }
-  a:hover .arrow { transform: translateX(4px); }
+  a:focus-visible { box-shadow: 6px 6px 0 var(--ink); }
+  a:focus-visible .pic { filter: invert(1); }
+  @media (hover: hover) {
+    a:hover { box-shadow: 6px 6px 0 var(--ink); }
+    a:hover .pic { filter: invert(1); }
+    a:hover .arrow { transform: translateX(4px); }
+  }
   @media (min-width: 761px) {
     .cards li:nth-child(3n + 1) a { flex-direction: row-reverse; }
     .cards li:nth-child(3n + 1) .pic { flex: 0 0 56%; border-bottom: 0; border-left: 2px solid var(--ink); }

@@ -53,11 +53,11 @@ const steps = [
 <style>
   .who { margin-top: calc(var(--u) * 4); }
   .open { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: calc(var(--u) * 6); align-items: center; }
-  @media (max-width: 860px) { .open { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 860px) { .open { grid-template-columns: minmax(0, 1fr); gap: calc(var(--u) * 5); } }
   .big { font-size: var(--step-2); line-height: 1.3; letter-spacing: -0.01em; max-width: 34ch; margin: 0; }
-  .cta { display: flex; flex-wrap: wrap; gap: 12px; margin: calc(var(--u) * 4) 0 0; }
-  .end { margin-top: calc(var(--u) * 8); }
-  section { margin-top: calc(var(--u) * 9); }
+  .cta { margin: calc(var(--u) * 4) 0 0; }
+  .end { margin-top: var(--sec); }
+  section { margin-top: var(--sec); }
   h2 { font-size: var(--step-2); line-height: 1.1; letter-spacing: -0.02em; margin: 0 0 calc(var(--u) * 3); }
   .build { margin: 0; border-top: 2px solid var(--ink); }
   .build div { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 4px calc(var(--u) * 4); padding: calc(var(--u) * 2.5) 0; border-bottom: 1px solid var(--ink); }
