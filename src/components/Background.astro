@@ -1,16 +1,14 @@
 ---
-// Text only on purpose: other organizations' logos need their written permission first.
+// School, clubs and awards. Text only on purpose: other organizations' logos need their written permission first.
 import { BACKGROUND } from '../site.config.mjs';
 const items = BACKGROUND.filter((b) => b.show);
 ---
 <ul class="bg" role="list">
   {items.map((b) => <li><span class="n">{b.name}</span><span><span class="px">{b.kind}</span><br />{b.detail}</span></li>)}
 </ul>
-<p class="note">This is where I study and the student work I've done. None of these are clients of my consulting business, and they don't endorse it.</p>
 <style>
   .bg { list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--ink); }
   .bg li { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 2px calc(var(--u) * 6); padding: calc(var(--u) * 2) 0; border-bottom: 1px solid var(--ink); }
   .n { font-weight: 700; }
-  .note { margin: calc(var(--u) * 2) 0 0; font-size: var(--step--1); max-width: 60ch; }
   @media (max-width: 760px) { .bg li { grid-template-columns: 1fr; } }
 </style>

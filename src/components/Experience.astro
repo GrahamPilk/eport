@@ -1,0 +1,28 @@
+---
+// Jobs and student work. Text only on purpose: other organizations' logos need their
+// written permission first.
+import { EXPERIENCE } from '../site.config.mjs';
+const items = EXPERIENCE.filter((e) => e.show);
+---
+<ul class="jobs" role="list">
+  {items.map((e) => (
+    <li>
+      <div>
+        <h3>{e.name}</h3>
+        <p class="role">{e.role}</p>
+        <p class="px">{e.when}<br />{e.where}</p>
+      </div>
+      <ul class="did">{e.points.map((p) => <li>{p}</li>)}</ul>
+    </li>
+  ))}
+</ul>
+<style>
+  .jobs { list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--ink); }
+  .jobs > li { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: calc(var(--u) * 2) calc(var(--u) * 4); padding: calc(var(--u) * 3) 0; border-bottom: 1px solid var(--ink); }
+  h3 { font-size: var(--step-1); line-height: 1.25; letter-spacing: -0.01em; margin: 0; }
+  p { margin: 0; }
+  .px { margin-top: 8px; }
+  .did { margin: 0; padding-left: 1.1em; max-width: 60ch; list-style: square; }
+  .did li + li { margin-top: 0.5em; }
+  @media (max-width: 760px) { .jobs > li { grid-template-columns: minmax(0, 1fr); } }
+</style>

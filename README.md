@@ -17,7 +17,8 @@ npm run build        # → dist/
 | Blog posts | `src/content/blog/*.md` |
 | Projects / case studies | `src/content/work/*.md` (`order` sets position) |
 | Consulting name, logo and tagline | `agency` in `src/site.config.mjs` (one place; blank falls back to your own name) |
-| School and organizations, on/off | `BACKGROUND` in `src/site.config.mjs` |
+| Jobs and student work, on/off | `EXPERIENCE` in `src/site.config.mjs` |
+| School, clubs and awards, on/off | `BACKGROUND` in `src/site.config.mjs` |
 | Form questions | `src/intake-fields.mjs` |
 | About page copy | `src/pages/about.astro` |
 | Link preview image and phone icon | `node scripts/og.cjs` (re-run after changing your name or role) |
