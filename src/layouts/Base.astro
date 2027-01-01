@@ -142,33 +142,38 @@ const isActive = (href: string) => path === href || path.startsWith(href + '/');
     display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: calc(var(--u) * 2);
     padding-block: calc(var(--u) * 2.5);
   }
-  .brand { display: inline-flex; align-items: center; gap: 12px; text-decoration: none; font-weight: 700; }
+  .brand { display: inline-flex; align-items: center; justify-self: start; gap: 12px; min-width: 44px; min-height: 44px; text-decoration: none; font-weight: 700; }
   .mono { width: 32px; height: 32px; fill: var(--ink); }
   .mono path { fill: var(--paper); }
-  .brand:hover .mono { fill: var(--paper); outline: 2px solid var(--ink); outline-offset: -2px; }
-  .brand:hover .mono path { fill: var(--ink); }
   .brand-name { font-size: 1.05rem; letter-spacing: -0.01em; }
   nav ul { display: flex; gap: 4px; list-style: none; margin: 0; padding: 0; }
-  nav a { display: block; padding: 10px 10px; text-decoration: none; }
-  nav a:hover { outline: 2px solid var(--ink); outline-offset: -2px; }
+  nav a { display: block; padding: 13px 10px; text-decoration: none; }
   nav a[aria-current='page'] { background: var(--ink); color: var(--paper); }
   .invert { width: 44px; height: 44px; display: grid; place-items: center; background: none; border: 0; color: inherit; cursor: pointer; padding: 0; }
   .invert-ico { width: 20px; height: 20px; border: 2px solid var(--ink); background: linear-gradient(90deg, var(--ink) 50%, transparent 50%); }
-  .invert:hover .invert-ico { transform: rotate(180deg); }
+  @media (hover: hover) { /* phones keep :hover on after a tap, so it's for mice only */
+    .brand:hover .mono { fill: var(--paper); outline: 2px solid var(--ink); outline-offset: -2px; }
+    .brand:hover .mono path { fill: var(--ink); }
+    nav a:hover { outline: 2px solid var(--ink); outline-offset: -2px; }
+    .invert:hover .invert-ico { transform: rotate(180deg); }
+  }
   :global(.wave) { position: fixed; left: 0; top: 0; z-index: 90; max-width: none; pointer-events: none; mix-blend-mode: difference; image-rendering: pixelated; }
   @media (max-width: 560px) {
     .brand-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-    nav a { padding: 14px 7px; }
+    nav a { padding-inline: 7px; }
     nav ul { gap: 0; }
-    .site-head { column-gap: 4px; }
+    .site-head { column-gap: 4px; padding-block: calc(var(--u) * 1.5); }
+    .invert { margin-right: -10px; } /* lines the icon up with the page edge */
   }
-  .site-foot { margin-top: calc(var(--u) * 12); }
+  @media (max-width: 360px) { nav a { padding-inline: 5px; letter-spacing: 0; } .brand { min-width: 36px; } }
+  .site-foot { margin-top: calc(var(--sec) * 1.2); }
   .foot-grid { display: grid; grid-template-columns: 1fr auto; gap: calc(var(--u) * 2); padding-block: calc(var(--u) * 4); align-items: baseline; }
-  .foot-links { display: flex; flex-wrap: wrap; gap: 8px 20px; list-style: none; margin: 0; padding: 0; grid-row: span 2; justify-self: end; }
+  .foot-links { display: flex; flex-wrap: wrap; gap: 0 20px; list-style: none; margin: 0; padding: 0; grid-row: span 2; justify-self: end; }
+  .foot-links a { display: block; min-width: 44px; padding-block: 10px; }
   .foot-grid p { margin: 0; }
-  .foot-note a { text-decoration: none; }
+  .foot-note a { display: inline-block; text-decoration: none; padding: 14px 8px; margin: -14px -8px; }
   @media (max-width: 560px) {
-    .foot-grid { grid-template-columns: 1fr; }
+    .foot-grid { grid-template-columns: 1fr; padding-block: calc(var(--u) * 2) calc(var(--u) * 4); }
     .foot-links { justify-self: start; grid-row: auto; order: -1; }
   }
 </style>

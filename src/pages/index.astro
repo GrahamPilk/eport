@@ -13,6 +13,7 @@ import { SITE, BACKGROUND } from '../site.config.mjs';
 const work = (await getCollection('work', ({ data }) => data.featured)).sort((a, b) => a.data.order - b.data.order).slice(0, 4);
 const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort((a, b) => +b.data.date - +a.data.date).slice(0, 3);
 const email = SITE.email;
+const [, first, last] = SITE.name.match(/^(.*)\s(\S+)$/) ?? [, '', SITE.name]; // keeps the cursor beside the last word
 const past = [
   ...work.map((w) => ({ name: w.data.title, kind: 'My product', detail: w.data.summary, href: `/work/${w.id}`, mark: w.data.mark })),
   ...BACKGROUND.filter((b) => b.show),
@@ -26,14 +27,14 @@ const marks = [
 <Base intro>
   <div class="swarm-band">
   <section class="hero wrap" aria-labelledby="hi">
-    <div class="copy">
+    <div class="copy" data-clear>
       <p class="px strip" data-rv style="--i:0">
         {SITE.status && <span class="dot" aria-hidden="true"></span>}
         {SITE.status && <span>{SITE.status}</span>}
         <span>{SITE.location}</span>
         <span data-card hidden></span>
       </p>
-      <h1 id="hi" data-rv style="--i:1">{SITE.name}<span class="cursor" aria-hidden="true"></span></h1>
+      <h1 id="hi" data-rv style="--i:1">{first} <span class="last">{last}<span class="cursor" aria-hidden="true"></span></span></h1>
       <p class="lead" data-rv style="--i:2">{SITE.tagline}</p>
       <p class="role px" data-rv style="--i:3">{SITE.role}</p>
       <div class="cta" data-rv style="--i:4">
@@ -84,7 +85,7 @@ const marks = [
         <h2 id="sec-hello">What would you hand off first?</h2>
         <div class="cta">
           <a class="btn" href="/start">Start a project</a>
-          <a class="btn ghost addr" href={`mailto:${email}`}>{email}</a>
+          <a class="btn ghost" href={`mailto:${email}`}>{email}</a>
         </div>
       </div>
     </div>
@@ -107,22 +108,22 @@ const marks = [
   .swarm-band { position: relative; overflow: clip; }
   .hero {
     display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: calc(var(--u) * 4); align-items: center;
-    padding-block: calc(var(--u) * 6) calc(var(--u) * 10);
+    padding-block: calc(var(--u) * 6) calc(var(--u) * 4);
   }
   .strip { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; margin: 0 0 calc(var(--u) * 3); }
   .strip [data-card] { background: var(--ink); color: var(--paper); padding: 2px 6px; }
   .dot { width: 8px; height: 8px; background: var(--ink); margin-right: -10px; animation: blink 1.2s steps(1) infinite; }
   h1 { font-size: var(--step-4); line-height: 0.95; letter-spacing: -0.045em; margin: 0; font-weight: 700; }
+  .last { white-space: nowrap; }
   .cursor { display: inline-block; width: 0.12em; height: 0.8em; margin-left: 0.08em; background: var(--ink); vertical-align: -0.04em; animation: blink 1s steps(1) infinite; }
   .lead { font-size: var(--step-2); line-height: 1.3; letter-spacing: -0.01em; margin: calc(var(--u) * 3) 0 0; max-width: 24ch; }
   .role { margin: calc(var(--u) * 2) 0 0; }
-  .cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: calc(var(--u) * 4); }
-  .block { margin-top: calc(var(--u) * 10); }
+  .cta { margin-top: calc(var(--u) * 4); }
+  .block { margin-top: var(--sec); }
   .hello { position: relative; border: 2px solid var(--ink); }
   .hello-bg { position: absolute; inset: 0; }
   .hello-in { position: relative; margin: clamp(16px, 5vw, 56px); padding: clamp(24px, 5vw, 56px); background: var(--paper); border: 2px solid var(--ink); }
   .hello h2 { font-size: var(--step-3); line-height: 1.08; letter-spacing: -0.03em; margin: 0; }
-  .btn.addr { font-size: clamp(0.8rem, 3.4vw, var(--step-0)); padding-inline: 14px; }
   .offer { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: calc(var(--u) * 4) calc(var(--u) * 6); border-top: 2px solid var(--ink); padding-top: calc(var(--u) * 3); }
   .offer-lead { font-size: var(--step-2); line-height: 1.3; letter-spacing: -0.01em; margin: calc(var(--u) * 3) 0 calc(var(--u) * 4); }
   .offer ul { list-style: none; margin: 0; padding: 0; }
@@ -132,10 +133,12 @@ const marks = [
   @keyframes blink { 50% { opacity: 0; } }
   @media (prefers-reduced-motion: reduce) { .dot, .cursor { animation: none; } }
   @media (max-width: 760px) {
-    .hero { grid-template-columns: 1fr; padding-block: calc(var(--u) * 3) calc(var(--u) * 6); gap: calc(var(--u) * 3); }
+    .hero { grid-template-columns: minmax(0, 1fr); padding-block: calc(var(--u) * 2) 0; gap: calc(var(--u) * 3); }
+    .strip { gap: 8px 18px; margin-bottom: calc(var(--u) * 2.5); }
     .offer { grid-template-columns: minmax(0, 1fr); }
     .lead { font-size: var(--step-1); margin-top: calc(var(--u) * 2); }
     .role { display: none; }
     .cta { margin-top: calc(var(--u) * 3); }
   }
+  @media (max-width: 560px) { .hello-in { margin: 12px; padding: 24px 20px; } .hello .btn { padding-inline: 8px; font-size: clamp(0.8rem, 4vw, var(--step-0)); } }
 </style>

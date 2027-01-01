@@ -31,6 +31,7 @@ const papers = Array.from({ length: 24 }, (_, i) => ({ kind: i % 3, n: Math.floo
   .bar p { margin: 0; font-weight: 700; }
   .btn { flex: none; font: 700 var(--step-0)/1 var(--body); cursor: pointer; border-radius: 0; }
   @media (prefers-reduced-motion: no-preference) { .ready .paper { transition: transform 0.5s steps(7); transition-delay: calc(var(--d, 0) * 28ms); } }
+  @media (max-width: 430px) { .bar { display: grid; justify-content: stretch; gap: 10px; } .btn { justify-content: center; } }
   @media (scripting: none) { .bar button { display: none; } }
 </style>
 <script>
