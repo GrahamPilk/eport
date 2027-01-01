@@ -4,19 +4,18 @@ const email = 'graham@grahampilkington.com'; // needs Cloudflare Email Routing b
 export const SITE = {
   url: 'https://grahampilkington.com',
   name: 'Graham Pilkington',
-  short: 'GP', // monogram used in the header, favicon and as the consulting mark
+  short: 'GP', // monogram used in the header and favicon
   role: 'AI consulting & software',
   location: 'Oxford, Ohio',
   tagline: 'I build apps, and AI tools that take repetitive work off your plate.',
   status: 'Taking on AI projects', // shown in the header strip; set '' to hide
   email,
-  // The consulting name, same as the YouTube channel. To change it: edit `name` and
-  // `line`, and set `mark: ''` to get a plain tile with the initials.
-  // `name: ''` shows only "Graham Pilkington, AI consulting".
+  // Consulting runs under Graham's own name, so this is blank. For a separate consulting name,
+  // fill in `name` and `line`; `mark` is an optional logo in public/marks (blank shows initials).
   agency: {
-    name: 'The Boring Half',
-    line: 'AI does the boring half of your job. You keep the rest.',
-    mark: '/marks/agency.svg',
+    name: '',
+    line: '',
+    mark: '',
     youtube: '', // channel link; shown in the footer once it's set
   },
   // Google Calendar booking page. While this is '' the thank-you page doesn't offer a call.
