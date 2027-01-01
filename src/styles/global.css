@@ -55,7 +55,7 @@ a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.2em
 @media (hover: hover) { a:hover { text-decoration-thickness: 3px; } }
 :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
 
-.wrap { width: 100%; max-width: calc(var(--max) + var(--gutter) * 2); margin-inline: auto; padding-inline: var(--gutter); }
+.wrap { width: 100%; max-width: calc(var(--max) + var(--gutter) * 2); margin-inline: auto; padding-inline: max(var(--gutter), env(safe-area-inset-left)) max(var(--gutter), env(safe-area-inset-right)); } /* clears the camera when a phone is turned sideways */
 .px { font-family: var(--pixel); font-size: 0.75rem; letter-spacing: 0.04em; text-transform: uppercase; line-height: 1.5; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .skip-link { position: absolute; left: var(--gutter); top: -100px; z-index: 50; background: var(--ink); color: var(--paper); padding: var(--u) calc(var(--u) * 2); }

@@ -2,7 +2,7 @@
 title: "Sentinel"
 year: 2026
 role: "Solo build: desktop + web"
-status: "In development, waitlist open"
+status: "Past project"
 summary: "A Windows command center for AI coding agents: run several side by side and watch their usage live."
 stack: ["Rust", "React", "TypeScript", "Supabase"]
 url: "https://sentinelcode.dev/"

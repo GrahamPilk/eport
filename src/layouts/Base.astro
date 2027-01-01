@@ -100,7 +100,11 @@ const isActive = (href: string) => path === href || path.startsWith(href + '/');
     (() => {
       const d = document.documentElement, b = document.querySelector('.invert');
       const dark = () => d.dataset.theme ? d.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
-      const sync = () => b.setAttribute('aria-pressed', String(dark()));
+      const sync = () => {
+        b.setAttribute('aria-pressed', String(dark()));
+        // the browser's own bar follows the button too, not only the phone's setting
+        if (d.dataset.theme) for (const m of document.querySelectorAll('meta[name=theme-color]')) m.content = dark() ? '#000000' : '#ffffff';
+      };
       sync();
       const flip = () => {
         d.dataset.theme = dark() ? 'light' : 'dark';
