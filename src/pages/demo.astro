@@ -1,0 +1,92 @@
+---
+// The demo's words live here. The tool, samples and sound come from a separate project (recording-drafts):
+// src/demo/ and public/demo/ are copied in by `node page/demo.mjs --site <this repo>`.
+import Base from '../layouts/Base.astro';
+import '../demo/tool.css';
+const checks = [
+  { t: 'Quotes', d: 'Every quote has to match the recording word for word.' },
+  { t: 'Numbers', d: 'Each one has to be in the part the line points to. If the speaker corrected it, only the correction passes.' },
+  { t: 'Deadlines', d: 'If the day moved during the call, the last one they said counts.' },
+  { t: '“Can you cut that?”', d: 'When someone asks for a part to be cut or kept private, it stays out of every draft.' },
+  { t: 'Clips', d: 'Each runs 8 to 60 seconds and never crosses a part someone asked to cut.' },
+];
+const yours = [
+  { t: 'Your recordings', d: 'They’re transcribed on your own computer. Only the text goes to the AI, never the audio.' },
+  { t: 'Your format', d: 'You choose the sections. It can copy the tone of work you’ve already approved.' },
+  { t: 'Your accounts', d: 'It runs on your own AI account, and you keep the code.' },
+  { t: 'Your call', d: 'Nothing is posted or sent. You approve the drafts, then copy them out.' },
+];
+---
+<Base title="Demo: drafts you can check against the recording" description="A working tool on made-up samples. Press a time to hear where a line came from, or try to sneak a mistake past it.">
+  <div class="wrap">
+    <h1>Drafts you can check against the recording</h1>
+    <p class="lead">AI turned two recordings into drafts. Press a time to hear where a line came from, or change the words and watch the checks run again.</p>
+    <p class="sample"><strong>The tool is real. The recordings are samples.</strong> The show, the call, the people and the numbers are made up. None of it is client work.</p>
+
+    <div class="tabs" role="tablist" aria-label="Sample recordings">
+      <button type="button" role="tab" id="tab-podcast" aria-controls="tool" aria-selected="true">Sample podcast</button>
+      <button type="button" role="tab" id="tab-coaching" aria-controls="tool" aria-selected="false" tabindex="-1">Sample coaching call</button>
+    </div>
+    <div id="tool" role="tabpanel" aria-labelledby="tab-podcast"><noscript><p class="off">This demo needs JavaScript, and it’s turned off in your browser.</p></noscript></div>
+
+    <section aria-labelledby="d-checks">
+      <h2 id="d-checks">What gets checked</h2>
+      <dl>{checks.map((c) => <div><dt>{c.t}</dt><dd>{c.d}</dd></div>)}</dl>
+      <p class="after">The checks can’t tell you if a summary is fair. That’s why every line links to its moment, and a person approves each one.</p>
+    </section>
+
+    <section aria-labelledby="d-yours">
+      <h2 id="d-yours">How it would run for you</h2>
+      <dl>{yours.map((c) => <div><dt>{c.t}</dt><dd>{c.d}</dd></div>)}</dl>
+    </section>
+
+    <section class="ask" aria-labelledby="d-ask">
+      <div>
+        <h2 id="d-ask">Want this for your recordings?</h2>
+        <p>Tell me what you record and what you write from it. I build these for a fixed price.</p>
+      </div>
+      <p class="cta"><a class="btn" href="/start">Start a project</a> <a class="btn ghost" href="/consulting">How it works</a></p>
+    </section>
+
+    <p class="made">About this demo: the voices are computer-generated. The transcripts and drafts were made ahead of time by the tool, with Claude writing the drafts, and nobody edited them. The checks run live in your browser. Mistakes are planted only when you press a button or change the words.</p>
+  </div>
+</Base>
+<script>
+  import { tool } from '../demo/tool.mjs';
+  import data from '../demo/samples.json';
+  const box = document.getElementById('tool')!, tabs = [...document.querySelectorAll<HTMLButtonElement>('[role=tab]')];
+  let live: { stop(): void } | undefined;
+  const open = (id: string) => {
+    live?.stop();
+    live = tool(box, data.sets.find((s) => s.id === id), { sneak: data.sneaks[id as keyof typeof data.sneaks] });
+    box.setAttribute('aria-labelledby', 'tab-' + id);
+    for (const t of tabs) { const on = t.id === 'tab-' + id; t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1; }
+  };
+  tabs.forEach((t, i) => {
+    t.onclick = () => { const id = t.id.slice(4); open(id); history.replaceState(null, '', '#' + id); };
+    t.onkeydown = (e) => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { const n = tabs[1 - i]; n.focus(); n.click(); } };
+  });
+  const pick = () => data.sets.find((s) => s.id === location.hash.slice(1))?.id ?? 'podcast'; // /demo#coaching opens the coaching call
+  addEventListener('hashchange', () => open(pick()));
+  open(pick());
+</script>
+<style>
+  h1 { font-size: clamp(2.1rem, 5.4vw, 3.75rem); line-height: 1.02; letter-spacing: -0.035em; max-width: 17ch; margin: calc(var(--u) * 5) 0 calc(var(--u) * 2); }
+  .lead { font-size: 1.1875rem; line-height: 1.5; max-width: 60ch; margin: 0 0 calc(var(--u) * 2.5); }
+  .sample { border: 2px solid var(--ink); padding: calc(var(--u) * 1.5) calc(var(--u) * 2); margin: 0 0 calc(var(--u) * 4); max-width: 72ch; }
+  #tool { min-height: 80vh; }
+  .off { border: 2px solid var(--ink); margin: 0; padding: calc(var(--u) * 3); }
+  section { margin-top: var(--sec); }
+  h2 { font-size: var(--step-2); line-height: 1.1; letter-spacing: -0.02em; margin: 0 0 calc(var(--u) * 3); }
+  dl { margin: 0; border-top: 2px solid var(--ink); }
+  dl div { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 4px calc(var(--u) * 4); padding: calc(var(--u) * 2.5) 0; border-bottom: 1px solid var(--ink); }
+  dt { font-weight: 700; font-size: var(--step-1); line-height: 1.25; }
+  dd { margin: 0; max-width: 56ch; }
+  .after { margin: calc(var(--u) * 2.5) 0 0; max-width: 60ch; }
+  .ask { border: 2px solid var(--ink); padding: clamp(20px, 4vw, 40px); display: flex; flex-wrap: wrap; gap: calc(var(--u) * 3) calc(var(--u) * 5); align-items: center; justify-content: space-between; }
+  .ask h2 { margin-bottom: 6px; }
+  .ask p { margin: 0; max-width: 46ch; }
+  .made { margin: calc(var(--u) * 5) 0 calc(var(--u) * 7); font-size: var(--step--1); max-width: 76ch; }
+  @media (max-width: 860px) { h1 { margin-top: calc(var(--u) * 3); } .lead { font-size: 1.125rem; } }
+  @media (max-width: 640px) { dl div { grid-template-columns: 1fr; } .ask .cta { width: 100%; } }
+</style>
