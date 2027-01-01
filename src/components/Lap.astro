@@ -1,0 +1,32 @@
+---
+// A LiDAR car driving its own track, for the card and page drawing (see Art.astro).
+// Without scripts, or with reduced motion, it's a still picture.
+import { walls, grass, start, length, look } from '../lidar-lap.mjs';
+const from = Math.round(length * 0.46), still = look(from);
+---
+<svg data-lap={from} viewBox="0 0 160 110" preserveAspectRatio="xMidYMid meet">
+  <path d={grass} /><path d={walls} /><path d={start} />
+  <path class="beam" d={still.beams} /><path class="hit" d={still.hits} /><path class="car" d={still.car} />
+</svg>
+<style>
+  svg { width: 100%; height: 100%; fill: var(--ink); shape-rendering: crispEdges; }
+  .beam, .hit { stroke: var(--ink); transform: translateY(0.5px); }
+  .hit { stroke-width: 3; }
+</style>
+<script>
+  import { look, next } from '../lidar-lap.mjs';
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
+    for (const svg of document.querySelectorAll<SVGSVGElement>('[data-lap]')) {
+      const [beam, hit, car] = ['.beam', '.hit', '.car'].map((c) => svg.querySelector(c)!);
+      let at = Number(svg.dataset.lap), timer = 0;
+      const tick = () => {
+        at = next(at);
+        const f = look(at);
+        beam.setAttribute('d', f.beams); hit.setAttribute('d', f.hits); car.setAttribute('d', f.car);
+      };
+      new IntersectionObserver(([e]) => { // drives only while it's on screen
+        clearInterval(timer);
+        if (e.isIntersecting) timer = window.setInterval(tick, 90);
+      }).observe(svg);
+    }
+</script>

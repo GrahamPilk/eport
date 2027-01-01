@@ -1,9 +1,20 @@
 ---
 import Page from '../../layouts/Page.astro';
 import WorkCards from '../../components/WorkCards.astro';
+import Experience from '../../components/Experience.astro';
 import { getCollection } from 'astro:content';
 const work = (await getCollection('work')).sort((a, b) => a.data.order - b.data.order);
 ---
-<Page title="Work" kicker={`${work.length} projects`} description="Products I designed, built and run myself.">
+<Page title="Work" kicker={`${work.length} projects`} description="Apps I built and run myself, a self-driving race car simulation, and what I've done at work and school.">
   <WorkCards items={work} level={2} />
+  <section id="experience" aria-labelledby="w-exp">
+    <h2 id="w-exp">Experience</h2>
+    <Experience />
+    <p class="note">Bendix was an internship and Miami Business Consulting is a student group. Neither is a client of my consulting business, and they don't endorse it.</p>
+  </section>
 </Page>
+<style>
+  section { margin-top: var(--sec); scroll-margin-top: calc(var(--u) * 3); }
+  h2 { font-size: var(--step-2); line-height: 1.1; letter-spacing: -0.02em; margin: 0 0 calc(var(--u) * 3); }
+  .note { margin: calc(var(--u) * 2) 0 0; font-size: var(--step--1); max-width: 60ch; }
+</style>

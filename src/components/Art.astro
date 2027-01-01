@@ -1,6 +1,7 @@
 ---
 // Small 1-bit drawings of what each product does. Decoration only: the numbers
 // in them are examples, not real data. Add one by matching a file name in content/work.
+import Lap from './Lap.astro';
 interface Props { id: string; }
 const { id } = Astro.props;
 
@@ -21,10 +22,10 @@ const agents = Array.from({ length: 6 }, (_, a) => ({
   x: 8 + (a % 3) * 50, y: 20 + Math.floor(a / 3) * 42, ask: a === 4,
   lines: Array.from({ length: 10 }, (_, l) => 8 + ((a * 13 + l * 17 + (l * a) % 5 * 3) % 24)),
 }));
-const known = ['peppers-coaching', 'talos', 'sentinel'].includes(id);
+const known = ['peppers-coaching', 'talos', 'sentinel', 'lidar-car'].includes(id);
 ---
 {known && <div class="art" aria-hidden="true">
-  <svg viewBox="0 0 160 110" preserveAspectRatio="xMidYMid meet">
+  {id === 'lidar-car' ? <Lap /> : <svg viewBox="0 0 160 110" preserveAspectRatio="xMidYMid meet">
     <defs>
       <pattern id={`h-${id}`} width="2" height="2" patternUnits="userSpaceOnUse"><path d="M0 0h1v1H0zM1 1h1v1H1z" fill="var(--ink)" /></pattern>
       <pattern id={`q-${id}`} width="2" height="2" patternUnits="userSpaceOnUse"><path d="M0 0h1v1H0z" fill="var(--ink)" /></pattern>
@@ -61,7 +62,7 @@ const known = ['peppers-coaching', 'talos', 'sentinel'].includes(id);
         <path d={`M${a.x} ${a.y}h44v37h-44zm1 1v35h42v-35z`} fill-rule="evenodd" />
       </g>)}
     </g>}
-  </svg>
+  </svg>}
 </div>}
 
 <style>

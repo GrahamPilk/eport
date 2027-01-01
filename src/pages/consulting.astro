@@ -7,6 +7,13 @@ const build = [
   { t: 'Automations', d: 'A lead comes in, the record gets created, the follow-up gets drafted. No more copying between tabs.' },
   { t: 'Small custom apps', d: 'A focused web or iPhone app when nothing off the shelf fits how you work.' },
 ];
+// Real work, labelled with where it happened. None of it was for a consulting client, and the note says so.
+const done = [
+  { t: 'Purchase orders, automated', d: 'I replaced manual purchase order steps with Power Automate flows and Power BI dashboards. It took less time, and the recurring data-entry errors went away.', at: 'Bendix internship, 2026' },
+  { t: 'Messy data, cleaned up', d: 'I wrote Python that reformats, standardizes and checks customer data before other teams use it.', at: 'Bendix internship, 2026' },
+  { t: 'AI agents, planned as a team', d: 'I led a student team working out how several AI agents, their tools and their data should fit together.', at: 'Miami Business Consulting, 2026' },
+  { t: 'An app, start to finish', d: "I designed and built Peppers Coaching, set up its billing, and got it through Apple's review. It's live on the App Store.", at: 'My own product', href: '/work/peppers-coaching', link: 'See Peppers Coaching' },
+];
 const steps = [
   { t: 'Fill in the form', d: 'A few questions about the work you want off your plate.' },
   { t: 'We talk', d: "A short call to check it's worth building. If it isn't, I'll say so." },
@@ -32,6 +39,14 @@ const steps = [
     </dl>
   </section>
 
+  <section id="done" aria-labelledby="c-done">
+    <h2 id="c-done">I've done this before</h2>
+    <dl class="build">
+      {done.map((b) => <div><dt>{b.t}<span class="px">{b.at}</span></dt><dd>{b.d}{b.href && <><br /><a class="tap" href={b.href}>{b.link}</a></>}</dd></div>)}
+    </dl>
+    <p class="note">Bendix was an internship and Miami Business Consulting is a student group. Neither is a client, and they don't endorse my consulting.</p>
+  </section>
+
   <section aria-labelledby="c-how">
     <h2 id="c-how">How it works</h2>
     <ol class="steps">
@@ -44,7 +59,7 @@ const steps = [
     <div class="prose">
       <p>You work directly with me, from the first call to the last fix.</p>
       <p>What I build runs on your own accounts and API keys, so you keep it when we're done.</p>
-      <p>My consulting is new. Everything under <a href="/work">Work</a> is a product I built and run myself, not client work.</p>
+      <p>My consulting is new. What's on this page and under <a href="/work">Work</a> comes from my own products, my internships and school, not from clients.</p>
     </div>
   </section>
 
@@ -62,7 +77,10 @@ const steps = [
   .build { margin: 0; border-top: 2px solid var(--ink); }
   .build div { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 4px calc(var(--u) * 4); padding: calc(var(--u) * 2.5) 0; border-bottom: 1px solid var(--ink); }
   dt { font-weight: 700; font-size: var(--step-1); line-height: 1.25; }
+  dt .px { display: block; margin: 6px 0 4px; font-weight: 400; }
   dd { margin: 0; max-width: 56ch; }
+  #done { scroll-margin-top: calc(var(--u) * 3); }
+  .note { margin: calc(var(--u) * 2) 0 0; font-size: var(--step--1); max-width: 60ch; }
   .steps { list-style: none; margin: 0; padding: 0; }
   .steps li { display: grid; grid-template-columns: 32px 1fr; gap: calc(var(--u) * 2.5); padding-bottom: calc(var(--u) * 3); position: relative; }
   .steps li:not(:last-child)::before { content: ''; position: absolute; left: 15px; top: 32px; bottom: 0; width: 2px; background: repeating-linear-gradient(var(--ink) 0 4px, transparent 4px 8px); }

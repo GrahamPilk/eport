@@ -8,16 +8,16 @@ import Sorter from '../components/Sorter.astro';
 import Orbit from '../components/Orbit.astro';
 import Lockup from '../components/Lockup.astro';
 import { initials } from '../initials.mjs';
-import { SITE, BACKGROUND } from '../site.config.mjs';
+import { SITE, EXPERIENCE } from '../site.config.mjs';
 
 const work = (await getCollection('work', ({ data }) => data.featured)).sort((a, b) => a.data.order - b.data.order).slice(0, 4);
 const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort((a, b) => +b.data.date - +a.data.date).slice(0, 3);
 const email = SITE.email;
 const [, first, last] = SITE.name.match(/^(.*)\s(\S+)$/) ?? [, '', SITE.name]; // keeps the cursor beside the last word
-const past = [
-  ...work.map((w) => ({ name: w.data.title, kind: 'My product', detail: w.data.summary, href: `/work/${w.id}`, mark: w.data.mark })),
-  ...BACKGROUND.filter((b) => b.show),
-];
+// The ring holds five tiles: any more and they touch each other on a phone.
+const own = work.filter((w) => w.data.mark).map((w) => ({ name: w.data.title, kind: 'My product', detail: w.data.summary, href: `/work/${w.id}`, mark: w.data.mark }));
+const jobs = EXPERIENCE.filter((e) => e.show && e.ring).map((e) => ({ name: e.name, kind: e.kind, detail: e.ring, href: '/work#experience', icon: e.icon }));
+const past = own.flatMap((o, i) => (jobs[i] ? [o, jobs[i]] : [o])).concat(jobs.slice(own.length)).slice(0, 5);
 const marks = [
   { name: SITE.name, note: SITE.role, href: '/about', text: SITE.short },
   ...(SITE.agency.name ? [{ name: SITE.agency.name, note: 'My AI consulting', href: '/consulting', mark: SITE.agency.mark, text: initials(SITE.agency.name) }] : []),
@@ -59,18 +59,25 @@ const marks = [
         <p class="offer-lead">Tell me the task you're tired of doing by hand. I'll build the thing that does it, for a fixed price.</p>
         <Sorter />
       </div>
-      <ul>
-        <li><strong>AI assistants</strong> that draft, sort and answer from your own documents, with a person approving what goes out.</li>
-        <li><strong>Automations</strong> that move work between the tools you already pay for.</li>
-        <li><strong>Small custom apps</strong> for the web or iPhone when nothing off the shelf fits.</li>
-      </ul>
+      <div>
+        <ul>
+          <li><strong>AI assistants</strong> that draft, sort and answer from your own documents, with a person approving what goes out.</li>
+          <li><strong>Automations</strong> that move work between the tools you already pay for.</li>
+          <li><strong>Small custom apps</strong> for the web or iPhone when nothing off the shelf fits.</li>
+        </ul>
+        <div class="proof">
+          <p class="px">I've done this before</p>
+          <p>As an intern at Bendix, I automated purchase order work that people were doing by hand. It took less time, and the recurring data-entry errors went away.</p>
+          <p><a class="tap" href="/consulting#done">More work like this</a></p>
+        </div>
+      </div>
     </div>
   </section>
 
   <section class="wrap block" aria-labelledby="sec-past">
     <div class="sec-head"><span class="px">03</span><h2 id="sec-past">Past work</h2><a class="px more" href="/about">About me →</a></div>
     <Orbit items={past} />
-    <p class="fine">Peppers, Talos and Sentinel are my own. The others are my school and its student consulting group. They aren't clients and don't endorse my consulting.</p>
+    <p class="fine">Peppers, Talos and Sentinel are my own. Bendix was an internship, and Miami Business Consulting is a student group. They aren't clients and don't endorse my consulting.</p>
   </section>
 
   {posts.length > 0 && <section class="wrap block" aria-labelledby="sec-writing">
@@ -129,6 +136,9 @@ const marks = [
   .offer ul { list-style: none; margin: 0; padding: 0; }
   .offer li { padding: 14px 0; border-bottom: 1px solid var(--ink); }
   .offer li:first-child { padding-top: 4px; }
+  .proof { margin-top: calc(var(--u) * 4); border: 2px solid var(--ink); padding: calc(var(--u) * 2.5) calc(var(--u) * 2.5) calc(var(--u) * 1.5); }
+  .proof p { margin: 0; }
+  .proof p + p { margin-top: 6px; }
   .fine { margin: calc(var(--u) * 2) 0 0; font-size: var(--step--1); max-width: 64ch; }
   @keyframes blink { 50% { opacity: 0; } }
   @media (prefers-reduced-motion: reduce) { .dot, .cursor { animation: none; } }

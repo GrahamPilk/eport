@@ -30,22 +30,48 @@ export const SITE = {
 };
 if (SITE.agency.youtube) SITE.links.splice(2, 0, { label: 'YouTube', href: SITE.agency.youtube });
 
-// School and organizations, shown on the home page ring and the About page.
-// Plain-text names only: no logos until each one has given written permission.
-// None of these are clients, and the page says so. `show: false` hides an entry everywhere.
-export const BACKGROUND = [
+// Everything below is plain text on purpose: no logos until the organization has given
+// written permission. None of these are clients, and the pages say so.
+// `show: false` hides an entry everywhere.
+
+// Jobs and student work, listed on the Work page. Entries with `ring` also go on the
+// home page ring, which has room for five tiles in total.
+export const EXPERIENCE = [
   {
-    name: 'Miami University',
-    icon: 'cap', // plain drawing used on phones, not anyone's logo: 'cap' or 'people'
-    kind: 'School',
-    detail: 'Computer Science, graduating May 2027.',
+    name: 'Bendix',
+    icon: 'gear', // plain drawing used on phones, not anyone's logo: 'gear', 'cap' or 'people'
+    kind: 'Internship',
+    role: 'Computer science intern',
+    when: 'Summers 2025 and 2026',
+    where: 'Avon, Ohio',
+    ring: 'Two summers as an intern. I automated purchase order work that was done by hand.',
+    points: [
+      'Automated manual purchase order work with Power Automate and Power BI. It cut processing time and got rid of recurring data-entry errors.',
+      'Wrote Python that reformats, standardizes and checks customer data before the engineering teams use it.',
+      'Led a hardware test rig project across several teams, from first setup to finish.',
+      'Ran temperature and reliability tests, and automated the signal monitoring to shorten them.',
+    ],
     show: true,
   },
   {
     name: 'Miami Business Consulting',
     icon: 'people',
     kind: 'Student consulting',
-    detail: "Miami's student-run consulting group. I was tech lead on an AI agent project.",
+    role: 'Technical lead',
+    when: 'Fall 2026',
+    where: 'Oxford, Ohio',
+    ring: "Miami's student-run consulting group. I was technical lead on an AI agent project.",
+    points: [
+      'Led a team of student engineers and non-engineers on an AI agent project.',
+      'Planned how the agents, their tools and the data they use fit together.',
+    ],
     show: true,
   },
+];
+
+// School and everything else, listed on the About page.
+export const BACKGROUND = [
+  { name: 'Miami University', kind: 'School', detail: 'Computer Science, graduating May 2027.', show: true },
+  { name: 'Side Hustle Club', kind: 'Vice president, 2025 to 2026', detail: 'Ran new member onboarding, interviewed more than 50 candidates and started a mentorship program.', show: true },
+  { name: 'Eagle Scout', kind: 'Scouting', detail: 'Led a 12-person team through a community project that took more than 250 hours.', show: true },
 ];
