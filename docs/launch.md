@@ -21,10 +21,10 @@ It asks for the email settings from step 3; press Enter to skip them for now. It
 Open https://grahampilkington.com. The certificate can take a minute the first time.
 
 ## 3. Email
-**Receive mail at graham@grahampilkington.com** (free): Cloudflare → Email → Email Routing → turn it on, add your Gmail as a destination, click the link in the verification email, then add a rule `graham@` → your Gmail.
+**Receive mail at hello@grahampilkington.com** (free): Cloudflare → Email → Email Routing → turn it on, add your Gmail as a destination, click the link in the verification email, then add a rule `hello@` → your Gmail.
 
 **Get the form in your inbox** (free, because it only emails the address you just verified):
-1. Cloudflare → Email → Email Sending → Onboard Domain → pick the domain and type `form` as the **subdomain**. Don't turn it on for the main domain: Cloudflare adds a `p=reject` DMARC record there, and mail you send as `graham@` through Gmail would be rejected.
+1. Cloudflare → Email → Email Sending → Onboard Domain → pick the domain and type `form` as the **subdomain**. Don't turn it on for the main domain: Cloudflare adds a `p=reject` DMARC record there, and mail you send as `hello@` through Gmail would be rejected.
 2. Cloudflare → My Profile → API Tokens → Create Token → Custom. Permission: Account, **Email Sending: Edit**. Only this account.
 3. Run the install script again. It asks for your account ID (the long code in the dashboard's address bar), the token, and the Gmail you verified.
 
