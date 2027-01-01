@@ -75,7 +75,7 @@
  .words{display:none;height:340px;border-bottom:2px solid var(--ink);padding-inline:12px}.words.open{display:block}
  .sneak,.sec{padding-inline:12px}.sneak button{flex:1 1 100%}
  .held{margin-inline:-12px;padding-inline:12px}
- .bar{padding:10px 12px;flex-wrap:nowrap;gap:8px}.bar p{flex:1;font-size:15px;line-height:1.25}.bar div{flex:none;flex-wrap:nowrap;gap:4px}.bar .btn{font-size:15px;padding:0 12px}.wide{display:none}
+ .bar{padding:10px 12px max(10px,env(safe-area-inset-bottom));flex-wrap:nowrap;gap:8px}.bar p{flex:1;font-size:15px;line-height:1.25}.bar div{flex:none;flex-wrap:nowrap;gap:4px}.bar .btn{font-size:15px;padding:0 12px}.wide{display:none}
  .tabs button{flex:1 1 auto;padding:0 8px}
 }
 @media(prefers-reduced-motion:no-preference){.item.flash{animation:f .5s steps(4,end)}@keyframes f{0%{transform:translateX(-8px)}50%{transform:translateX(8px)}}}

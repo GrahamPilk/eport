@@ -14,7 +14,7 @@ export function tool(root, set, { sneak, store } = {}) {
   const save = () => { if (store) try { localStorage.setItem(store, JSON.stringify(all.map(({ text, post, due, yes }) => ({ text, post, due, yes })))); } catch {} };
 
   // Player
-  const audio = new Audio(set.audio); audio.preload = 'auto'; let stopAt = null, mark = [];
+  const audio = new Audio(set.audio); audio.preload = 'auto'; let stopAt = null, want = null, mark = [];
   const pi = icon(PLAY), play = el('button', { className: 'play', type: 'button', 'aria-label': 'Play the recording' }, pi);
   const time = el('div', { className: 'time' }), cv = el('canvas', { role: 'img', 'aria-label': 'Sound of the recording. Press anywhere to jump there.' });
   const words = el('div', { className: 'words', tabIndex: 0, role: 'region', 'aria-label': 'Transcript' });
@@ -46,6 +46,8 @@ export function tool(root, set, { sneak, store } = {}) {
     }
   };
   const tick = () => {
+    // A jump made before the recording has loaded can get lost in Safari's engine, so check it once the length is known.
+    if (want !== null && audio.duration > 0 && !audio.seeking) { if (Math.abs(audio.currentTime - want) > 1) audio.currentTime = want; want = null; }
     const t = audio.currentTime; if (stopAt !== null && t >= stopAt) { audio.pause(); stopAt = null; }
     let a = 0, b = W.length - 1; while (a < b) { const m = (a + b + 1) >> 1; if (W[m].s <= t + 0.05) a = m; else b = m - 1; }
     if (a !== on) { spans[on]?.classList.remove('on'); on = a; spans[a].classList.add('on'); if (!audio.paused) show(spans[a]); }
@@ -55,8 +57,9 @@ export function tool(root, set, { sneak, store } = {}) {
   audio.onplay = () => { pi.firstChild.setAttribute('d', PAUSE); play.setAttribute('aria-label', 'Pause'); tick(); };
   audio.onpause = () => { pi.firstChild.setAttribute('d', PLAY); play.setAttribute('aria-label', 'Play the recording'); draw(); };
   play.onclick = () => { if (audio.paused) { stopAt = null; audio.play().catch(() => {}); } else audio.pause(); };
-  const hear = (from, to) => { audio.currentTime = Math.max(0, W[from].s - 0.12); stopAt = to == null ? null : W[to].e + 0.25; audio.play().catch(() => {}); };
-  cv.onclick = (e) => { const r = cv.getBoundingClientRect(); audio.currentTime = ((e.clientX - r.left) / r.width) * set.transcript.seconds; stopAt = null; tick(); };
+  const jump = (t) => { want = t; audio.currentTime = t; };
+  const hear = (from, to) => { jump(Math.max(0, W[from].s - 0.12)); stopAt = to == null ? null : W[to].e + 0.25; audio.play().catch(() => {}); };
+  cv.onclick = (e) => { const r = cv.getBoundingClientRect(); jump(((e.clientX - r.left) / r.width) * set.transcript.seconds); stopAt = null; tick(); };
   const light = (sp) => { mark = sp; spans.forEach((s, i) => s.classList.toggle('src', sp.some(([a, b]) => i >= a && i <= b))); if (sp.length && audio.paused) show(spans[sp[0][0]]); draw(); };
 
   // Drafts
