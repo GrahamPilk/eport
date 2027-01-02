@@ -1,0 +1,51 @@
+---
+// Privacy policy for the dashboard app's Google sign-in. Google and YouTube require the app to do only what this says,
+// so change it before the app reads, keeps or shares anything more. Checked against youtube.rs and publish.rs in the app.
+import Page from '../../layouts/Page.astro';
+import { SITE } from '../../site.config.mjs';
+---
+<Page title="Halves privacy policy" noindex description="What the Halves app does with Google and YouTube data.">
+  <div class="prose">
+    <p>Last updated January 2, 2027.</p>
+    <p>Halves is a private Windows app made by {SITE.name}, who is its only user. This page covers what it does with Google and YouTube data. This website has <a href="/privacy">its own privacy page</a>.</p>
+
+    <h2>YouTube</h2>
+    <p>Halves uses YouTube API Services to upload videos. What Google does with your data is in the <a href="http://www.google.com/policies/privacy">Google Privacy Policy</a>.</p>
+
+    <h2>What it can do</h2>
+    <p>Halves asks Google for one permission: to upload videos (<code>youtube.upload</code>). It uploads a video only when you press the button for that video. It doesn't read your other videos, comments, messages or statistics, and it doesn't change or delete anything on your channel.</p>
+
+    <h2>What it sends and gets back</h2>
+    <ul>
+      <li><strong>To YouTube:</strong> the video file, its title and description, who can see it, and whether it has realistic AI-made footage or voices.</li>
+      <li><strong>From Google:</strong> a sign-in key, the new video's ID and the name of the channel it went to.</li>
+    </ul>
+
+    <h2>What it's used for</h2>
+    <p>To upload the video, and to show you a link to it. Nothing else. It isn't sold or used for ads.</p>
+
+    <h2>Where it's kept</h2>
+    <ul>
+      <li><strong>Sign-in key:</strong> in Windows Credential Manager on your PC, which Windows encrypts. It goes only to Google.</li>
+      <li><strong>Video link and channel name:</strong> in the app's own files and their daily backups on the same PC. If you connect the Halves phone app, they're copied to your own phone too.</li>
+    </ul>
+
+    <h2>Who else sees it</h2>
+    <p>No Google or YouTube data goes to {SITE.name}'s servers or to other people. Halves has an assistant that runs on Claude, made by Anthropic. After an upload, the app adds a note such as "My video is on YouTube on the channel Example" to your chat with the assistant. If you then ask it something, recent notes like that are sent to Anthropic with your question. <a href="https://www.anthropic.com/legal/privacy">Anthropic's privacy policy</a> covers what happens to them there. The sign-in key is never included.</p>
+
+    <h2>Cookies and ads</h2>
+    <p>Halves shows no ads, and nobody else can place cookies or collect information through it.</p>
+
+    <h2>How to disconnect and delete</h2>
+    <ul>
+      <li><strong>Disconnect:</strong> press Disconnect in Halves. That deletes the sign-in key from your PC.</li>
+      <li><strong>Remove access at Google:</strong> use <a href="https://security.google.com/settings/security/permissions">Google's permissions page</a>. The key then stops working.</li>
+      <li><strong>Delete the link:</strong> delete the video's entry in Halves. Links stay until you do.</li>
+      <li><strong>Delete everything:</strong> email the address below. Anything left, backups included, is deleted within 7 days.</li>
+    </ul>
+    <p>Videos already on YouTube stay there until you delete them on YouTube.</p>
+
+    <h2>Questions</h2>
+    <p>Email {SITE.name} at <a href={`mailto:${SITE.email}`}>{SITE.email}</a>. If this page changes, the date at the top changes too.</p>
+  </div>
+</Page>
