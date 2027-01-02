@@ -3,7 +3,8 @@ import Page from '../../layouts/Page.astro';
 import { SITE } from '../../site.config.mjs';
 ---
 <Page title="Got it. Thanks." noindex description="Your project request was sent.">
-  <p>I have your answers, and I'll reply by email.</p>
+  <p>I have your answers, and I'll reply by email. If it looks like a fit, we'll talk it through and I'll send you a plan with a fixed price. You don't pay anything until you agree to it.</p>
+  <p><a class="tap" href="/consulting#how">How it works →</a></p>
   {SITE.booking && <p>Want to talk sooner? <a href={SITE.booking}>Pick a time for a short call</a>.</p>}
   <p><a class="tap" href="/work">See what I've built →</a></p>
 </Page>

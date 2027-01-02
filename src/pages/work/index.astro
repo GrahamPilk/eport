@@ -5,7 +5,7 @@ import Experience from '../../components/Experience.astro';
 import { getCollection } from 'astro:content';
 const work = (await getCollection('work')).sort((a, b) => a.data.order - b.data.order);
 ---
-<Page title="Work" kicker={`${work.length} projects`} description="Apps I built and run myself, a self-driving race car simulation, and what I've done at work and school.">
+<Page title="Work" kicker={`${work.length} projects`} description="Apps I built myself, a self-driving race car simulation, and what I've done at work and school.">
   <WorkCards items={work} level={2} />
   <section id="experience" aria-labelledby="w-exp">
     <h2 id="w-exp">Experience</h2>

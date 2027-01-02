@@ -15,7 +15,7 @@ const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort((a, 
 const email = SITE.email;
 const [, first, last] = SITE.name.match(/^(.*)\s(\S+)$/) ?? [, '', SITE.name]; // keeps the cursor beside the last word
 // The ring holds five tiles: any more and they touch each other on a phone.
-const own = work.filter((w) => w.data.mark).map((w) => ({ name: w.data.title, kind: 'My product', detail: w.data.summary, href: `/work/${w.id}`, mark: w.data.mark }));
+const own = work.filter((w) => w.data.mark).map((w) => ({ name: w.data.title, kind: w.data.status === 'Past project' ? 'Past project' : 'My product', detail: w.data.summary, href: `/work/${w.id}`, mark: w.data.mark }));
 const jobs = EXPERIENCE.filter((e) => e.show && e.ring).map((e) => ({ name: e.name, kind: e.kind, detail: e.ring, href: '/work#experience', icon: e.icon }));
 const past = own.flatMap((o, i) => (jobs[i] ? [o, jobs[i]] : [o])).concat(jobs.slice(own.length)).slice(0, 5);
 const marks = [
@@ -66,7 +66,7 @@ const marks = [
           <li><strong>Small custom apps</strong> for the web or iPhone when nothing off the shelf fits.</li>
         </ul>
         <div class="proof">
-          <p class="px">I've done this before</p>
+          <p class="px">Work like this I've done</p>
           <p>As an intern at Bendix, I automated purchase order work that people were doing by hand. It took less time, and the recurring data-entry errors went away.</p>
           <p>I also led a student team that rebuilt an AI agent tool for businesses.</p>
           <p><a class="tap" href="/consulting#done">More work like this</a></p>

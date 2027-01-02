@@ -2,6 +2,7 @@
 import Page from '../layouts/Page.astro';
 import Lockup from '../components/Lockup.astro';
 import Sorter from '../components/Sorter.astro';
+import { FIELDS } from '../intake-fields.mjs';
 const build = [
   { t: 'AI assistants', d: 'Drafts replies, sorts requests, or answers questions from your own documents. A person approves anything that goes out.' },
   { t: 'Automations', d: 'A lead comes in, the record gets created, the follow-up gets drafted. No more copying between tabs.' },
@@ -11,15 +12,27 @@ const build = [
 const done = [
   { t: 'Purchase orders, automated', d: 'I replaced manual purchase order steps with Power Automate flows and Power BI dashboards. It took less time, and the recurring data-entry errors went away.', at: 'Bendix internship, 2026' },
   { t: 'Messy data, cleaned up', d: 'I wrote Python that reformats, standardizes and checks customer data before other teams use it.', at: 'Bendix internship, 2026' },
-  { t: 'AI agents, built with a team', d: 'I led a student team that rebuilt an AI agent tool for businesses. I designed the new version and helped build it: several agents that split the work and use outside tools.', at: 'Miami Business Consulting, 2026' },
+  { t: 'AI agents, built with a team', d: 'I led a student team that rebuilt an AI agent tool for businesses. I designed the new version and helped build it. Several AI helpers each do one part of a job, and they can use other software.', at: 'Miami Business Consulting, 2026' },
   { t: 'An app, start to finish', d: "I designed and built Peppers Coaching, set up its billing, and got it through Apple's review. It's live on the App Store.", at: 'My own product', href: '/work/peppers-coaching', link: 'See Peppers Coaching' },
 ];
+// Keep `steps` and `know` in step with the client agreement: price, dates, testing, refunds and data.
 const steps = [
-  { t: 'Fill in the form', d: 'A few questions about the work you want off your plate.' },
-  { t: 'We talk', d: "A short call to check it's worth building. If it isn't, I'll say so." },
-  { t: 'You get a written scope', d: 'One fixed price, a delivery date within 30 days, and a checklist of what "done" means.' },
-  { t: 'I build it', d: 'Half up front to start. The other half is due when everything on the checklist passes.' },
-  { t: 'I fix what breaks', d: 'Fixes are free for 30 days after it passes your checklist.' },
+  { t: 'Tell me about the task', d: `Fill in the form. Only ${FIELDS.filter((f) => f.required).length} questions are required, and it comes straight to me.` },
+  { t: 'We talk it through', d: "By email or on a short call. If it isn't worth building, I'll say so." },
+  { t: 'You get a plan in writing', d: 'What I\'ll build, the price, the date, what it will cost to run, and a checklist of what "done" means. You pay nothing until you agree to it.' },
+  { t: 'I build it', d: 'You pay half to start. I deliver within 30 days of having that and the access I need.' },
+  { t: 'You test it', d: 'You get 7 days to try it against the checklist, and I fix what fails. You pay the other half only once it passes.' },
+  { t: 'I fix what breaks', d: 'For 30 days after that, fixes are free.' },
+];
+const know = [
+  { t: 'Price', d: 'A first project is a fixed $1,000: $500 to start and $500 once it passes. If yours is smaller or bigger, I give you a fixed price before you decide.' },
+  { t: 'What I need from you', d: "Access to the tools it touches, a few past examples you're happy with, and one person who can answer questions. Please never send me a password by email." },
+  { t: 'What it costs to run', d: 'It runs in accounts you own, and you pay those services directly. My estimate is in the plan before you agree.' },
+  { t: "If it doesn't work", d: "If something on the checklist still fails after two rounds of fixes, you can stop there and you won't owe the second half. I keep the first half for the work done. If I'm the one who can't finish, I refund it." },
+  { t: 'Who owns it', d: "You do, once it's paid for. It runs without me, and you get a short written guide for it." },
+  { t: 'Your information', d: "I use it only for your project. The plan names every service that sees it, including which AI. I delete my copies within 30 days after the free fixes end. I won't use your name or results in public unless you say yes in writing." },
+  { t: 'AI makes mistakes', d: 'So a person on your side approves anything before it reaches your customers.' },
+  { t: 'Who you work with', d: 'Me, from the first call to the last fix. My consulting is new, so the work on this page comes from my own products, my internships and school, not from clients.' },
 ];
 ---
 <Page title="Consulting" description="AI assistants, automations and small custom apps for a fixed price, built by Graham Pilkington.">
@@ -46,14 +59,14 @@ const steps = [
   </section>
 
   <section id="done" aria-labelledby="c-done">
-    <h2 id="c-done">I've done this before</h2>
+    <h2 id="c-done">Work like this I've done</h2>
     <dl class="build">
       {done.map((b) => <div><dt>{b.t}<span class="px">{b.at}</span></dt><dd>{b.d}{b.href && <><br /><a class="tap" href={b.href}>{b.link}</a></>}</dd></div>)}
     </dl>
     <p class="note">Bendix was an internship and Miami Business Consulting is a student group. Neither is a client, and they don't endorse my consulting.</p>
   </section>
 
-  <section aria-labelledby="c-how">
+  <section id="how" aria-labelledby="c-how">
     <h2 id="c-how">How it works</h2>
     <ol class="steps">
       {steps.map((s, i) => <li><span class="px">{i + 1}</span><div><strong>{s.t}</strong><p>{s.d}</p></div></li>)}
@@ -62,11 +75,9 @@ const steps = [
 
   <section aria-labelledby="c-know">
     <h2 id="c-know">Good to know</h2>
-    <div class="prose">
-      <p>You work directly with me, from the first call to the last fix.</p>
-      <p>What I build runs on your own accounts and API keys, so you keep it when we're done.</p>
-      <p>My consulting is new. What's on this page and under <a href="/work">Work</a> comes from my own products, my internships and school, not from clients.</p>
-    </div>
+    <dl class="build">
+      {know.map((k) => <div><dt>{k.t}</dt><dd>{k.d}</dd></div>)}
+    </dl>
   </section>
 
   <p class="cta end"><a class="btn" href="/start">Start a project</a> <a class="btn ghost" href="/work">See the work</a></p>
@@ -85,7 +96,7 @@ const steps = [
   dt .px { display: block; margin: 6px 0 4px; font-weight: 400; }
   dd { margin: 0; max-width: 56ch; }
   .try { margin: 0; max-width: 60ch; }
-  #done { scroll-margin-top: calc(var(--u) * 3); }
+  #done, #how { scroll-margin-top: calc(var(--u) * 3); }
   .note { margin: calc(var(--u) * 2) 0 0; font-size: var(--step--1); max-width: 60ch; }
   .steps { list-style: none; margin: 0; padding: 0; }
   .steps li { display: grid; grid-template-columns: 32px 1fr; gap: calc(var(--u) * 2.5); padding-bottom: calc(var(--u) * 3); position: relative; }
