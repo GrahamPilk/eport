@@ -1,0 +1,20 @@
+---
+import Page from '../../layouts/Page.astro';
+import { SITE } from '../../site.config.mjs';
+---
+<Page title="Halves terms of service" noindex description="Terms for the Halves app.">
+  <div class="prose">
+    <p>Last updated January 2, 2027.</p>
+    <p>Halves is a private Windows app made by {SITE.name} for personal use. By using it, you agree to these terms.</p>
+    <ul>
+      <li><strong>Who can use it.</strong> Only {SITE.name} and people invited to it.</li>
+      <li><strong>YouTube.</strong> Halves uses YouTube API Services to upload videos. By using Halves, you agree to be bound by the <a href="https://www.youtube.com/t/terms">YouTube Terms of Service</a>.</li>
+      <li><strong>Your account and videos.</strong> Connect only a Google account and channel that are yours to use, and upload only videos you have the right to post.</li>
+      <li><strong>Privacy.</strong> The <a href="/dashboard/privacy">privacy policy</a> says what Halves does with Google and YouTube data, and how to disconnect it.</li>
+      <li><strong>No promises.</strong> It's a personal project, offered as it is. It can change, break or stop at any time.</li>
+      <li><strong>Responsibility.</strong> As far as the law allows, {SITE.name} isn't responsible for losses that come from using it.</li>
+      <li><strong>Law.</strong> Ohio law applies.</li>
+    </ul>
+    <p>Questions? Email <a href={`mailto:${SITE.email}`}>{SITE.email}</a>.</p>
+  </div>
+</Page>
